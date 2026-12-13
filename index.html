@@ -37,7 +37,7 @@
     .detailrow{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #edf1ee;font-size:14px}.detailrow:last-child{border:0}.detailrow span:first-child{color:var(--muted)}.detailrow span:last-child{text-align:right;font-weight:600;overflow-wrap:anywhere}
     .back{border:0;background:transparent;color:var(--green);font-weight:700;padding:4px 0 12px}.notice{font-size:12px;color:var(--muted);line-height:1.45;margin-top:10px}.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d3024;color:white;padding:11px 16px;border-radius:12px;box-shadow:var(--shadow);z-index:20;display:none;max-width:90%;font-size:14px}
     .modalbg{position:fixed;inset:0;background:#101b14a8;z-index:10;display:none;align-items:flex-end;justify-content:center}.modalbg.show{display:flex}.modal{width:100%;max-width:760px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.modalhead h2{margin:0;font-size:20px}.close{border:0;background:#e8eee9;border-radius:10px;padding:8px 11px;font-size:18px}
-    .hidden{display:none!important}.small{font-size:12px;color:var(--muted)}@media(min-width:650px){main{padding:22px}.modalbg{align-items:center}.modal{border-radius:22px;max-height:88vh;width:min(650px,95vw)}}
+    .hidden{display:none!important}.small{font-size:12px;color:var(--muted)}.event{padding:12px 0;border-bottom:1px solid #edf1ee}.event:last-child{border:0}.event strong{display:block}.event small{display:block;color:var(--muted);margin-top:4px}.event-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}@media(min-width:650px){main{padding:22px}.modalbg{align-items:center}.modal{border-radius:22px;max-height:88vh;width:min(650px,95vw)}}
   </style>
 </head>
 <body>
@@ -55,7 +55,7 @@
         <div class="stat"><strong id="cowCount">0</strong><span>Milchkühe</span></div>
       </div>
       <div class="section-head"><h2>Tierbestand</h2><button class="primary" id="addBtn">＋ Tier aufnehmen</button></div>
-      <div class="searchwrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Ohrmarke oder Stallnummer suchen…" autocomplete="off"></div>
+      <div class="searchwrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Name, Ohrmarke oder Stallnummer suchen…" autocomplete="off"></div>
       <div class="filters" id="filters">
         <button class="chip active" data-filter="Alle">Alle</button>
         <button class="chip" data-filter="Milchkuh">Milchkühe</button>
@@ -81,7 +81,7 @@
       </div>
       <div class="panel">
         <h3>Über Herdenmanager</h3>
-        <div class="detailrow"><span>Version</span><span>Erste Testversion 0.1</span></div>
+        <div class="detailrow"><span>Version</span><span>Version 0.3</span></div>
         <div class="detailrow"><span>Speicherung</span><span>Lokal im Browser</span></div>
         <div class="detailrow"><span>Internet</span><span>Für Dateneingabe nicht nötig, sobald geladen</span></div>
         <p class="notice">Noch kein Ersatz für gesetzliche Bestands- oder Arzneimitteldokumentation. Cloud-Synchronisierung und automatische Sicherung sind noch nicht enthalten.</p>
@@ -106,6 +106,7 @@
       </div>
       <div class="panel">
         <h3>Tierdaten</h3>
+        <div class="field"><label for="animalName">Name des Tieres</label><input id="animalName" maxlength="40" placeholder="z. B. Luna"></div>
         <div class="grid2">
           <div class="field"><label for="category">Kategorie *</label><select id="category"><option>Milchkuh</option><option>Färse</option><option>Jungvieh</option><option>Kalb</option><option>Bulle</option></select></div>
           <div class="field"><label for="breed">Rasse</label><select id="breed"><option>Holstein</option><option>Fleckvieh</option><option>Kreuzung</option><option>Sonstige</option></select></div>
@@ -138,8 +139,8 @@
     $('totalCount').textContent=animals.filter(a=>a.status==='Aktiv').length;
     $('cowCount').textContent=animals.filter(a=>a.status==='Aktiv'&&a.category==='Milchkuh').length;
     const q=$('searchInput').value.trim().toLocaleLowerCase('de');
-    const list=animals.filter(a=>(activeFilter==='Alle'||a.category===activeFilter)&&(!q||a.earTag.toLocaleLowerCase('de').includes(q)||a.stallNumber.toLocaleLowerCase('de').includes(q))).sort((a,b)=>a.stallNumber.localeCompare(b.stallNumber,'de',{numeric:true}));
-    $('animalList').innerHTML=list.length?list.map(a=>`<button class="animal" data-open="${esc(a.id)}"><div class="avatar">🐄</div><div class="animal-main"><div class="animal-title">${esc(a.stallNumber)} · ${esc(a.category)}</div><div class="animal-meta">${esc(a.earTag)} · ${esc(a.breed)} · ${formatDate(a.birthDate)}</div></div><div class="chev">›</div></button>`).join(''):`<div class="empty"><b>${animals.length?'Keine passenden Tiere gefunden':'Noch keine Tiere eingetragen'}</b>${animals.length?'Passe deine Suche oder den Filter an.':'Lege dein erstes Tier an, um den Herdenmanager zu starten.'}${animals.length?'':'<br><button class="primary" id="emptyAdd">＋ Erstes Tier aufnehmen</button>'}</div>`;
+    const list=animals.filter(a=>(activeFilter==='Alle'||a.category===activeFilter)&&(!q||String(a.name||'').toLocaleLowerCase('de').includes(q)||a.earTag.toLocaleLowerCase('de').includes(q)||a.stallNumber.toLocaleLowerCase('de').includes(q))).sort((a,b)=>a.stallNumber.localeCompare(b.stallNumber,'de',{numeric:true}));
+    $('animalList').innerHTML=list.length?list.map(a=>`<button class="animal" data-open="${esc(a.id)}"><div class="avatar">🐄</div><div class="animal-main"><div class="animal-title">${a.name?esc(a.name)+' · ':''}${esc(a.stallNumber)} · ${esc(a.category)}</div><div class="animal-meta">${esc(a.earTag)} · ${esc(a.breed)} · ${formatDate(a.birthDate)}</div></div><div class="chev">›</div></button>`).join(''):`<div class="empty"><b>${animals.length?'Keine passenden Tiere gefunden':'Noch keine Tiere eingetragen'}</b>${animals.length?'Passe deine Suche oder den Filter an.':'Lege dein erstes Tier an, um den Herdenmanager zu starten.'}${animals.length?'':'<br><button class="primary" id="emptyAdd">＋ Erstes Tier aufnehmen</button>'}</div>`;
     document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openDetail(b.dataset.open)));
     const ea=$('emptyAdd');if(ea)ea.addEventListener('click',openForm);
   }
@@ -147,14 +148,52 @@
   function row(k,v){return `<div class="detailrow"><span>${k}</span><span>${esc(v||'–')}</span></div>`}
   function openDetail(id){
     const a=animals.find(x=>x.id===id);if(!a)return;currentId=id;
-    $('detailContent').innerHTML=`<div class="panel"><div class="detailtop"><div class="avatar">🐄</div><div><h2>${esc(a.stallNumber)} · ${esc(a.category)}</h2><p>${esc(a.earTag)} · ${esc(a.status)}</p></div></div></div><div class="panel"><h3>Tierdaten</h3>${row('Ohrmarke',a.earTag)}${row('Stallnummer',a.stallNumber)}${row('Kategorie',a.category)}${row('Rasse',a.breed)}${row('Geburtsdatum',formatDate(a.birthDate))}${row('Mutter',a.motherNumber)}${row('Vater / Bullennummer',a.fatherNumber)}${row('Status',a.status)}${row('Notizen',a.notes)}</div><div class="actions"><button class="primary" id="editAnimal">Bearbeiten</button><button class="danger" id="deleteAnimal">Tier löschen</button></div><p class="notice">Das Löschen entfernt den Datensatz dauerhaft aus diesem Browser. Exportiere vorher eine Sicherung, wenn du die Daten behalten möchtest.</p>`;
+    $('detailContent').innerHTML=`<div class="panel"><div class="detailtop"><div class="avatar">🐄</div><div><h2>${a.name?esc(a.name)+' · ':''}${esc(a.stallNumber)} · ${esc(a.category)}</h2><p>${esc(a.earTag)} · ${esc(a.status)}</p></div></div></div><div class="panel"><h3>Tierdaten</h3>${row('Name',a.name)}${row('Ohrmarke',a.earTag)}${row('Stallnummer',a.stallNumber)}${row('Kategorie',a.category)}${row('Rasse',a.breed)}${row('Geburtsdatum',formatDate(a.birthDate))}${row('Mutter',a.motherNumber)}${row('Vater / Bullennummer',a.fatherNumber)}${row('Status',a.status)}${row('Notizen',a.notes)}</div>
+      <div class="panel"><h3>Besamungen</h3>
+        ${(a.inseminations||[]).length ? [...a.inseminations].sort((x,y)=>(y.date||'').localeCompare(x.date||'')).map((x,i)=>`<div class="event"><strong>${formatDate(x.date)} · ${esc(x.bullName||'Bulle nicht angegeben')}</strong><small>Bullennummer: ${esc(x.bullNumber||'–')} · ${esc(x.method==='own'?'Eigenbestandsbesamung':'Besamungstechniker')}${x.note?' · '+esc(x.note):''}</small></div>`).join('') : '<p class="small">Noch keine Besamungen eingetragen.</p>'}
+        <div id="inseminationForm" class="hidden">
+          <div class="field"><label for="aiDate">Besamungsdatum *</label><input id="aiDate" type="date" required></div>
+          <div class="grid2"><div class="field"><label for="aiBullName">Bullenname *</label><input id="aiBullName" maxlength="60" placeholder="Name des Bullen" required></div><div class="field"><label for="aiBullNumber">Bullennummer *</label><input id="aiBullNumber" maxlength="60" placeholder="Bullennummer" required></div></div>
+          <div class="field"><label for="aiMethod">Besamungsart *</label><select id="aiMethod"><option value="own">Eigenbestandsbesamung</option><option value="technician">Besamungstechniker</option></select></div>
+          <div class="field"><label for="aiNote">Bemerkung</label><input id="aiNote" maxlength="160" placeholder="Optional"></div>
+          <div class="actions"><button class="secondary" id="cancelAi" type="button">Abbrechen</button><button class="primary" id="saveAi" type="button">Besamung speichern</button></div>
+        </div>
+        <div class="event-actions"><button class="secondary" id="addAi" type="button">＋ Besamung eintragen</button></div>
+      </div>
+      <div class="panel"><h3>Trächtigkeitsuntersuchungen</h3>
+        ${(a.pregnancyChecks||[]).length ? [...a.pregnancyChecks].sort((x,y)=>(y.date||'').localeCompare(x.date||'')).map(x=>`<div class="event"><strong>${formatDate(x.date)} · ${esc(x.result)}</strong>${x.note?`<small>${esc(x.note)}</small>`:''}</div>`).join('') : '<p class="small">Noch keine Untersuchungen eingetragen.</p>'}
+        <div id="pregnancyForm" class="hidden">
+          <div class="field"><label for="pregDate">Untersuchungsdatum *</label><input id="pregDate" type="date" required></div>
+          <div class="field"><label for="pregResult">Ergebnis *</label><select id="pregResult"><option>Tragend</option><option>Nicht tragend</option><option>Unklar / Nachkontrolle</option></select></div>
+          <div class="field"><label for="pregNote">Bemerkung</label><input id="pregNote" maxlength="160" placeholder="Optional"></div>
+          <div class="actions"><button class="secondary" id="cancelPreg" type="button">Abbrechen</button><button class="primary" id="savePreg" type="button">Untersuchung speichern</button></div>
+        </div>
+        <div class="event-actions"><button class="secondary" id="addPreg" type="button">＋ Untersuchung eintragen</button></div>
+      </div>
+      <div class="actions"><button class="primary" id="editAnimal">Bearbeiten</button><button class="danger" id="deleteAnimal">Tier löschen</button></div><p class="notice">Das Löschen entfernt den Datensatz dauerhaft aus diesem Browser. Exportiere vorher eine Sicherung, wenn du die Daten behalten möchtest.</p>`;
     $('editAnimal').addEventListener('click',()=>openForm(a));
+    $('addAi').addEventListener('click',()=>{$('inseminationForm').classList.remove('hidden');$('aiDate').value=new Date().toISOString().slice(0,10);});
+    $('cancelAi').addEventListener('click',()=>$('inseminationForm').classList.add('hidden'));
+    $('saveAi').addEventListener('click',()=>{
+      const date=$('aiDate').value, bullName=$('aiBullName').value.trim(), bullNumber=$('aiBullNumber').value.trim();
+      if(!date||!bullName||!bullNumber){alert('Bitte Besamungsdatum, Bullenname und Bullennummer ausfüllen.');return}
+      a.inseminations=a.inseminations||[];a.inseminations.push({id:crypto.randomUUID(),date,bullName,bullNumber,method:$('aiMethod').value,note:$('aiNote').value.trim(),createdAt:new Date().toISOString()});
+      persist();openDetail(id);toast('Besamung gespeichert.');
+    });
+    $('addPreg').addEventListener('click',()=>{$('pregnancyForm').classList.remove('hidden');$('pregDate').value=new Date().toISOString().slice(0,10);});
+    $('cancelPreg').addEventListener('click',()=>$('pregnancyForm').classList.add('hidden'));
+    $('savePreg').addEventListener('click',()=>{
+      const date=$('pregDate').value, result=$('pregResult').value;
+      if(!date){alert('Bitte ein Untersuchungsdatum eintragen.');return}
+      a.pregnancyChecks=a.pregnancyChecks||[];a.pregnancyChecks.push({id:crypto.randomUUID(),date,result,note:$('pregNote').value.trim(),createdAt:new Date().toISOString()});
+      persist();openDetail(id);toast('Trächtigkeitsuntersuchung gespeichert.');
+    });
     $('deleteAnimal').addEventListener('click',()=>{if(confirm(`Tier ${a.stallNumber} wirklich dauerhaft löschen?`)){animals=animals.filter(x=>x.id!==id);persist();showView('homeView');toast('Tier gelöscht.')}});
     showView('detailView');
   }
   function openForm(a=null){
     $('animalForm').reset();$('editId').value=a?.id||'';$('formTitle').textContent=a?'Tier bearbeiten':'Neues Tier aufnehmen';
-    $('earTag').value=a?.earTag||'';$('stallNumber').value=a?.stallNumber||'';$('category').value=a?.category||'Milchkuh';$('breed').value=a?.breed||'Holstein';$('birthDate').value=a?.birthDate||new Date().toISOString().slice(0,10);$('motherNumber').value=a?.motherNumber||'';$('fatherNumber').value=a?.fatherNumber||'';$('status').value=a?.status||'Aktiv';$('notes').value=a?.notes||'';
+    $('animalName').value=a?.name||'';$('earTag').value=a?.earTag||'';$('stallNumber').value=a?.stallNumber||'';$('category').value=a?.category||'Milchkuh';$('breed').value=a?.breed||'Holstein';$('birthDate').value=a?.birthDate||new Date().toISOString().slice(0,10);$('motherNumber').value=a?.motherNumber||'';$('fatherNumber').value=a?.fatherNumber||'';$('status').value=a?.status||'Aktiv';$('notes').value=a?.notes||'';
     $('formModal').classList.add('show');
   }
   function closeForm(){$('formModal').classList.remove('show')}
@@ -162,7 +201,7 @@
     e.preventDefault();const id=$('editId').value, tag=$('earTag').value.trim(), stall=$('stallNumber').value.trim();
     const duplicate=animals.find(a=>a.id!==id&&(a.earTag.toLocaleLowerCase('de')===tag.toLocaleLowerCase('de')||a.stallNumber.toLocaleLowerCase('de')===stall.toLocaleLowerCase('de')));
     if(duplicate){alert('Diese Ohrmarke oder Stallnummer ist bereits vergeben.');return}
-    const data={id:id||crypto.randomUUID(),earTag:tag,stallNumber:stall,category:$('category').value,breed:$('breed').value,birthDate:$('birthDate').value,motherNumber:$('motherNumber').value.trim(),fatherNumber:$('fatherNumber').value.trim(),status:$('status').value,notes:$('notes').value.trim(),updatedAt:new Date().toISOString()};
+    const data={id:id||crypto.randomUUID(),name:$('animalName').value.trim(),earTag:tag,stallNumber:stall,category:$('category').value,breed:$('breed').value,birthDate:$('birthDate').value,motherNumber:$('motherNumber').value.trim(),fatherNumber:$('fatherNumber').value.trim(),status:$('status').value,notes:$('notes').value.trim(),updatedAt:new Date().toISOString()};
     if(id)animals=animals.map(a=>a.id===id?{...a,...data}:a);else animals.push({...data,createdAt:new Date().toISOString()});
     closeForm();persist();toast(id?'Tierdaten gespeichert.':'Tier aufgenommen.');if(id)openDetail(id);
   });
@@ -172,7 +211,7 @@
   $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));render()});
   document.querySelectorAll('.navitem').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
   $('backBtn').addEventListener('click',()=>showView('homeView'));
-  function exportData(){const blob=new Blob([JSON.stringify({app:'Herdenmanager',version:1,exportedAt:new Date().toISOString(),animals},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='herdenmanager-sicherung-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Sicherung wird erstellt.')}
+  function exportData(){const blob=new Blob([JSON.stringify({app:'Herdenmanager',version:3,exportedAt:new Date().toISOString(),animals},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='herdenmanager-sicherung-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Sicherung wird erstellt.')}
   $('backupBtn').addEventListener('click',exportData);$('exportBtn').addEventListener('click',exportData);$('importBtn').addEventListener('click',()=>$('importFile').click());
   $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());const incoming=Array.isArray(obj)?obj:obj.animals;if(!Array.isArray(incoming))throw new Error();if(!confirm(`${incoming.length} Tiere importieren? Vorhandene Tiere mit gleicher Ohrmarke oder Stallnummer werden übersprungen.`))return;let added=0;for(const a of incoming){if(!a.earTag||!a.stallNumber)continue;if(animals.some(x=>x.earTag===a.earTag||x.stallNumber===a.stallNumber))continue;animals.push({...a,id:a.id||crypto.randomUUID()});added++}persist();toast(`${added} Tiere importiert.`)}catch(err){alert('Die Datei konnte nicht gelesen werden. Bitte eine Herdenmanager-Sicherungsdatei verwenden.')}finally{e.target.value=''}});
   if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
