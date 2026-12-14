@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#315b45">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Herdenmanager">
+  <meta name="description" content="Einfaches Herdenmanagement für deinen Rinderbestand.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>Herdenmanager</title>
+  <style>
+    :root{--green:#315b45;--green2:#eaf1ec;--ink:#17231c;--muted:#68756d;--line:#e1e8e3;--bg:#f5f7f5;--white:#fff;--red:#b42318;--amber:#8a5a00;--shadow:0 8px 26px rgba(27,52,36,.07)}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input,select,textarea{font:inherit} button{cursor:pointer}
+    .app{max-width:760px;margin:0 auto;min-height:100vh;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+    header{background:var(--green);color:white;padding:calc(18px + env(safe-area-inset-top)) 18px 22px;border-radius:0 0 22px 22px}
+    .topline{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:23px;font-weight:750;letter-spacing:-.5px}.sub{opacity:.82;font-size:13px;margin-top:4px}
+    .header-actions{display:flex;gap:8px}.iconbtn{border:1px solid #ffffff55;background:#ffffff18;color:white;border-radius:12px;padding:10px 12px}
+    main{padding:18px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:-3px}
+    .stat{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow)}.stat strong{display:block;font-size:27px;line-height:1.15}.stat span{font-size:13px;color:var(--muted)}
+    .section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:23px 0 12px}.section-head h2{font-size:18px;margin:0}
+    .primary{background:var(--green);color:white;border:0;border-radius:13px;padding:13px 16px;font-weight:650}.secondary{background:white;color:var(--green);border:1px solid #cbd9cf;border-radius:13px;padding:12px 14px;font-weight:600}.danger{color:var(--red);background:#fff;border:1px solid #f0c8c4;border-radius:12px;padding:11px 13px}
+    .searchwrap{position:relative;margin:12px 0}.searchwrap input{width:100%;padding:14px 14px 14px 43px;border:1px solid var(--line);border-radius:14px;background:white;outline:none}.searchwrap span{position:absolute;left:14px;top:12px;font-size:19px;color:var(--muted)}
+    .filters{display:flex;gap:8px;overflow:auto;padding-bottom:4px}.chip{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:999px;padding:8px 13px;color:#425047;font-size:13px}.chip.active{background:var(--green2);border-color:#b7cbbd;color:var(--green);font-weight:700}
+    .animal-list{display:grid;gap:9px}.animal{width:100%;text-align:left;background:white;border:1px solid var(--line);border-radius:15px;padding:14px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 9px rgba(20,40,28,.03);color:inherit}.avatar{width:43px;height:43px;flex:none;border-radius:13px;background:var(--green2);display:grid;place-items:center;font-size:22px}.animal-main{min-width:0;flex:1}.animal-title{font-weight:700}.animal-meta{font-size:13px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}.chev{color:#8a968e;font-size:23px}
+    .empty{background:white;border:1px dashed #cbd8ce;border-radius:16px;padding:28px 18px;text-align:center;color:var(--muted)}.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:7px}.empty .primary{margin-top:15px}
+    nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#ffffffed;backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:9px 14px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+    .navinner{width:100%;max-width:760px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.navitem{border:0;background:transparent;color:var(--muted);padding:7px 4px;border-radius:12px;font-size:12px}.navitem .ico{display:block;font-size:20px;margin-bottom:3px}.navitem.active{color:var(--green);background:var(--green2);font-weight:700}
+    .view{display:none}.view.active{display:block}
+    .panel{background:white;border:1px solid var(--line);border-radius:17px;padding:17px;margin-top:12px}.panel h3{margin:0 0 14px;font-size:17px}
+    .field{margin-bottom:14px}.field label{display:block;font-size:13px;font-weight:650;color:#435148;margin-bottom:7px}.field input,.field select,.field textarea{width:100%;border:1px solid #d6dfd8;border-radius:11px;padding:12px;background:#fff;color:var(--ink);outline:none}.field textarea{min-height:85px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #315b4518}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.actions button{flex:1}
+    .detailtop{display:flex;gap:13px;align-items:center}.detailtop .avatar{width:56px;height:56px;font-size:27px}.detailtop h2{margin:0;font-size:21px}.detailtop p{margin:5px 0 0;color:var(--muted);font-size:13px}
+    .detailrow{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #edf1ee;font-size:14px}.detailrow:last-child{border:0}.detailrow span:first-child{color:var(--muted)}.detailrow span:last-child{text-align:right;font-weight:600;overflow-wrap:anywhere}
+    .back{border:0;background:transparent;color:var(--green);font-weight:700;padding:4px 0 12px}.notice{font-size:12px;color:var(--muted);line-height:1.45;margin-top:10px}.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d3024;color:white;padding:11px 16px;border-radius:12px;box-shadow:var(--shadow);z-index:20;display:none;max-width:90%;font-size:14px}
+    .modalbg{position:fixed;inset:0;background:#101b14a8;z-index:10;display:none;align-items:flex-end;justify-content:center}.modalbg.show{display:flex}.modal{width:100%;max-width:760px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.modalhead h2{margin:0;font-size:20px}.close{border:0;background:#e8eee9;border-radius:10px;padding:8px 11px;font-size:18px}
+    .hidden{display:none!important}.task{padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;margin:8px 0}.task strong{display:block}.task small{color:var(--muted)}.metric{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric .stat{padding:12px}.warn{border-left:4px solid #d59b27}.good{border-left:4px solid #4d8b63}.small{font-size:12px;color:var(--muted)}.event{padding:12px 0;border-bottom:1px solid #edf1ee}.event:last-child{border:0}.event strong{display:block}.event small{display:block;color:var(--muted);margin-top:4px}.event-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}@media(min-width:650px){main{padding:22px}.modalbg{align-items:center}.modal{border-radius:22px;max-height:88vh;width:min(650px,95vw)}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="topline">
+      <div><div class="brand">🐄 Herdenmanager</div><div class="sub">Dein Tierbestand auf einen Blick</div></div>
+      <div class="header-actions"><button class="iconbtn" id="backupBtn" aria-label="Datensicherung">⇩</button></div>
+    </div>
+  </header>
+  <main>
+    <section id="homeView" class="view active">
+      <div class="stats">
+        <div class="stat"><strong id="totalCount">0</strong><span>Tiere insgesamt</span></div>
+        <div class="stat"><strong id="cowCount">0</strong><span>Milchkühe</span></div>
+      </div>
+      <div class="section-head"><h2>Tierbestand</h2><button class="primary" id="addBtn">＋ Tier aufnehmen</button></div>
+      <div class="searchwrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Name, Ohrmarke oder Stallnummer suchen…" autocomplete="off"></div>
+      <div class="filters" id="filters">
+        <button class="chip active" data-filter="Alle">Alle</button>
+        <button class="chip" data-filter="Milchkuh">Milchkühe</button>
+        <button class="chip" data-filter="Färse">Färsen</button>
+        <button class="chip" data-filter="Jungvieh">Jungvieh</button>
+        <button class="chip" data-filter="Kalb">Kälber</button>
+        <button class="chip" data-filter="Bulle">Bullen</button>
+      </div>
+      <div id="animalList" class="animal-list" style="margin-top:12px"></div>
+      <p class="notice">Die Tierdaten werden zunächst lokal in diesem Browser auf deinem iPhone gespeichert. Erstelle regelmäßig eine Datensicherung über ⇩.</p>
+    </section>
+    <section id="detailView" class="view">
+      <button class="back" id="backBtn">← Zurück zum Tierbestand</button>
+      <div id="detailContent"></div>
+    </section>
+    <section id="tasksView" class="view">
+      <div class="section-head"><h2>Aufgaben & Termine</h2></div>
+      <div class="stats"><div class="stat"><strong id="taskCount">0</strong><span>Offene Aufgaben</span></div><div class="stat"><strong id="calvingCount">0</strong><span>Anstehende Kalbungen</span></div></div>
+      <div class="panel"><h3>Fällige Kontrollen und Termine</h3><div id="taskList"></div></div>
+      <div class="panel"><h3>Trächtigkeitsuntersuchung (TU)</h3><p class="small">Hier erscheinen Tiere ab 35 Trächtigkeitstagen, bei denen nach der letzten Besamung noch keine TU eingetragen wurde.</p><div id="tuSummary"></div><div class="actions"><button class="primary" id="printTuBtn" type="button">TU-Liste erstellen / drucken</button></div></div>
+      <div class="panel"><h3>Fruchtbarkeitscontrolling</h3><div id="reproMetrics" class="metric"></div><p class="notice">Kennzahlen werden aus den eingetragenen Besamungen, Trächtigkeitsuntersuchungen und Kalbungen berechnet. Unvollständige Daten können die Werte beeinflussen.</p></div>
+    </section>
+    <section id="settingsView" class="view">
+      <div class="section-head"><h2>Daten & Einstellungen</h2></div>
+      <div class="panel">
+        <h3>Datensicherung</h3>
+        <p class="small">Exportiere deine Tierdaten als JSON-Datei. Diese Datei kannst du später wieder importieren oder an einem sicheren Ort ablegen.</p>
+        <div class="actions"><button class="primary" id="exportBtn">Daten exportieren</button><button class="secondary" id="importBtn">Sicherung importieren</button></div>
+        <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+      </div>
+      <div class="panel">
+        <h3>Über Herdenmanager</h3>
+        <div class="detailrow"><span>Version</span><span>Version 0.5</span></div>
+        <div class="detailrow"><span>Speicherung</span><span>Lokal im Browser</span></div>
+        <div class="detailrow"><span>Internet</span><span>Für Dateneingabe nicht nötig, sobald geladen</span></div>
+        <p class="notice">Noch kein Ersatz für gesetzliche Bestands- oder Arzneimitteldokumentation. Cloud-Synchronisierung und automatische Push-Mitteilungen sind noch nicht enthalten. Termine erscheinen in der Aufgabenübersicht, sobald die App geöffnet wird.</p>
+      </div>
+    </section>
+  </main>
+  <nav><div class="navinner">
+    <button class="navitem active" data-view="homeView"><span class="ico">⌂</span>Übersicht</button>
+    <button class="navitem" data-view="homeView"><span class="ico">🐄</span>Tiere</button>
+    <button class="navitem" data-view="tasksView"><span class="ico">📅</span>Aufgaben</button>
+    <button class="navitem" data-view="settingsView"><span class="ico">⚙</span>Einstellungen</button>
+  </div></nav>
+</div>
+<div class="modalbg" id="formModal">
+  <div class="modal">
+    <div class="modalhead"><h2 id="formTitle">Neues Tier aufnehmen</h2><button class="close" id="closeModal">✕</button></div>
+    <form id="animalForm">
+      <input type="hidden" id="editId">
+      <div class="panel">
+        <h3>Identifikation</h3>
+        <div class="field"><label for="earTag">Ohrmarkennummer *</label><input id="earTag" required maxlength="40" placeholder="z. B. DE 05 12345678"></div>
+        <div class="field"><label for="stallNumber">Stallnummer (optional, spätestens bei erster Kalbung)</label><input id="stallNumber" maxlength="30" placeholder="z. B. 125"></div>
+      </div>
+      <div class="panel">
+        <h3>Tierdaten</h3>
+        <div class="field"><label for="animalName">Name des Tieres</label><input id="animalName" maxlength="40" placeholder="z. B. Luna"></div>
+        <div class="grid2">
+          <div class="field"><label for="category">Kategorie *</label><select id="category"><option>Milchkuh</option><option>Färse</option><option>Jungvieh</option><option>Kalb</option><option>Bulle</option></select></div>
+          <div class="field"><label for="breed">Rasse</label><select id="breed"><option>Holstein</option><option>Fleckvieh</option><option>Kreuzung</option><option>Sonstige</option></select></div>
+        </div>
+        <div class="field"><label for="birthDate">Geburtsdatum *</label><input id="birthDate" type="date" required></div>
+        <div class="grid2">
+          <div class="field"><label for="motherNumber">Mutter (Stallnummer)</label><input id="motherNumber" maxlength="40" placeholder="z. B. 108"></div>
+          <div class="field"><label for="fatherNumber">Vater / Bullennummer</label><input id="fatherNumber" maxlength="60" placeholder="Bullennummer"></div>
+        </div>
+        <div class="field"><label for="status">Status</label><select id="status"><option>Aktiv</option><option>Verkauft</option><option>Abgegangen</option></select></div>
+        <div class="field"><label for="notes">Notizen</label><textarea id="notes" placeholder="Weitere Informationen zum Tier…"></textarea></div>
+      </div>
+      <p class="notice">* Pflichtfelder. Die Ohrmarke muss eindeutig sein. Eine Stallnummer kann später bei der ersten Kalbung vergeben werden und muss, wenn eingetragen, eindeutig sein.</p>
+      <div class="actions"><button type="button" class="secondary" id="cancelForm">Abbrechen</button><button type="submit" class="primary">Tier speichern</button></div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+  const KEY='herdenmanager_animals_v1';
+  let animals=load(), activeFilter='Alle', currentId=null;
+  const $=id=>document.getElementById(id);
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+  function persist(){localStorage.setItem(KEY,JSON.stringify(animals));render()}
+  function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display='none',2600)}
+  function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.view===id));window.scrollTo(0,0)}
+  function render(){
+    $('totalCount').textContent=animals.filter(a=>a.status==='Aktiv').length;
+    $('cowCount').textContent=animals.filter(a=>a.status==='Aktiv'&&a.category==='Milchkuh').length;
+    const q=$('searchInput').value.trim().toLocaleLowerCase('de');
+    const list=animals.filter(a=>(activeFilter==='Alle'||a.category===activeFilter)&&(!q||String(a.name||'').toLocaleLowerCase('de').includes(q)||String(a.earTag||'').toLocaleLowerCase('de').includes(q)||String(a.stallNumber||'').toLocaleLowerCase('de').includes(q))).sort((a,b)=>String(a.stallNumber||'').localeCompare(String(b.stallNumber||''),'de',{numeric:true}));
+    $('animalList').innerHTML=list.length?list.map(a=>`<button class="animal" data-open="${esc(a.id)}"><div class="avatar">🐄</div><div class="animal-main"><div class="animal-title">${a.name?esc(a.name)+' · ':''}${esc(a.stallNumber||'ohne Stallnummer')} · ${esc(a.category)}</div><div class="animal-meta">${esc(a.earTag||'ohne Ohrmarke')} · ${esc(a.breed||'')} · ${formatDate(a.birthDate)}</div></div><div class="chev">›</div></button>`).join(''):`<div class="empty"><b>${animals.length?'Keine passenden Tiere gefunden':'Noch keine Tiere eingetragen'}</b>${animals.length?'Passe deine Suche oder den Filter an.':'Lege dein erstes Tier an, um den Herdenmanager zu starten.'}${animals.length?'':'<br><button class="primary" id="emptyAdd">＋ Erstes Tier aufnehmen</button>'}</div>`;
+    document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openDetail(b.dataset.open)));
+    const ea=$('emptyAdd');if(ea)ea.addEventListener('click',openForm);
+  }
+  function formatDate(s){if(!s)return '–';const d=new Date(s+'T12:00:00');return isNaN(d)?'–':d.toLocaleDateString('de-DE')}
+  function row(k,v){return `<div class="detailrow"><span>${k}</span><span>${esc(v||'–')}</span></div>`}
+  function openDetail(id){
+    const a=animals.find(x=>x.id===id);if(!a)return;currentId=id;
+    $('detailContent').innerHTML=`<div class="panel"><div class="detailtop"><div class="avatar">🐄</div><div><h2>${a.name?esc(a.name)+' · ':''}${esc(a.stallNumber||'ohne Stallnummer')} · ${esc(a.category)}</h2><p>${esc(a.earTag)} · ${esc(a.status)}</p></div></div></div><div class="panel"><h3>Tierdaten</h3>${row('Name',a.name)}${row('Ohrmarke',a.earTag)}${row('Stallnummer',a.stallNumber||'Noch nicht vergeben')}${row('Kategorie',a.category)}${row('Rasse',a.breed)}${row('Geburtsdatum',formatDate(a.birthDate))}${row('Mutter',a.motherNumber)}${row('Vater / Bullennummer',a.fatherNumber)}${row('Status',a.status)}${row('Notizen',a.notes)}</div>
+      <div class="panel"><h3>Besamungen</h3>
+        ${(a.inseminations||[]).length ? [...a.inseminations].sort((x,y)=>(y.date||'').localeCompare(x.date||'')).map((x,i)=>`<div class="event"><strong>${formatDate(x.date)} · ${esc(x.bullName||'Bulle nicht angegeben')}</strong><small>Bullennummer: ${esc(x.bullNumber||'–')} · ${esc(x.method==='own'?'Eigenbestandsbesamung':'Besamungstechniker')}${x.note?' · '+esc(x.note):''}</small></div>`).join('') : '<p class="small">Noch keine Besamungen eingetragen.</p>'}
+        <div id="inseminationForm" class="hidden">
+          <div class="field"><label for="aiDate">Besamungsdatum *</label><input id="aiDate" type="date" required></div>
+          <div class="grid2"><div class="field"><label for="aiBullName">Bullenname *</label><input id="aiBullName" maxlength="60" placeholder="Name des Bullen" required></div><div class="field"><label for="aiBullNumber">Bullennummer *</label><input id="aiBullNumber" maxlength="60" placeholder="Bullennummer" required></div></div>
+          <div class="field"><label for="aiMethod">Besamungsart *</label><select id="aiMethod"><option value="own">Eigenbestandsbesamung</option><option value="technician">Besamungstechniker</option></select></div>
+          <div class="field"><label for="aiNote">Bemerkung</label><input id="aiNote" maxlength="160" placeholder="Optional"></div>
+          <div class="actions"><button class="secondary" id="cancelAi" type="button">Abbrechen</button><button class="primary" id="saveAi" type="button">Besamung speichern</button></div>
+        </div>
+        <div class="event-actions"><button class="secondary" id="addAi" type="button">＋ Besamung eintragen</button></div>
+      </div>
+      <div class="panel"><h3>Trächtigkeitsuntersuchungen</h3>
+        ${(a.pregnancyChecks||[]).length ? [...a.pregnancyChecks].sort((x,y)=>(y.date||'').localeCompare(x.date||'')).map(x=>`<div class="event"><strong>${formatDate(x.date)} · ${esc(x.result)}</strong>${x.note?`<small>${esc(x.note)}</small>`:''}</div>`).join('') : '<p class="small">Noch keine Untersuchungen eingetragen.</p>'}
+        <div id="pregnancyForm" class="hidden">
+          <div class="field"><label for="pregDate">Untersuchungsdatum *</label><input id="pregDate" type="date" required></div>
+          <div class="field"><label for="pregResult">Ergebnis *</label><select id="pregResult"><option>Tragend</option><option>Nicht tragend</option><option>Unklar / Nachkontrolle</option></select></div>
+          <div class="field"><label for="pregNote">Bemerkung</label><input id="pregNote" maxlength="160" placeholder="Optional"></div>
+          <div class="actions"><button class="secondary" id="cancelPreg" type="button">Abbrechen</button><button class="primary" id="savePreg" type="button">Untersuchung speichern</button></div>
+        </div>
+        <div class="event-actions"><button class="secondary" id="addPreg" type="button">＋ Untersuchung eintragen</button></div>
+      </div>
+      <div class="actions"><button class="primary" id="editAnimal">Bearbeiten</button><button class="danger" id="deleteAnimal">Tier löschen</button></div><p class="notice">Das Löschen entfernt den Datensatz dauerhaft aus diesem Browser. Exportiere vorher eine Sicherung, wenn du die Daten behalten möchtest.</p>`;
+    $('editAnimal').addEventListener('click',()=>openForm(a));
+    $('addAi').addEventListener('click',()=>{$('inseminationForm').classList.remove('hidden');$('aiDate').value=new Date().toISOString().slice(0,10);});
+    $('cancelAi').addEventListener('click',()=>$('inseminationForm').classList.add('hidden'));
+    $('saveAi').addEventListener('click',()=>{
+      const date=$('aiDate').value, bullName=$('aiBullName').value.trim(), bullNumber=$('aiBullNumber').value.trim();
+      if(!date||!bullName||!bullNumber){alert('Bitte Besamungsdatum, Bullenname und Bullennummer ausfüllen.');return}
+      a.inseminations=a.inseminations||[];a.inseminations.push({id:crypto.randomUUID(),date,bullName,bullNumber,method:$('aiMethod').value,note:$('aiNote').value.trim(),createdAt:new Date().toISOString()});
+      persist();openDetail(id);toast('Besamung gespeichert.');
+    });
+    $('addPreg').addEventListener('click',()=>{
+      const ai=latest(a.inseminations);
+      if(!ai){alert('Für eine TU muss zuerst eine Besamung eingetragen sein.');return}
+      const earliest=addDays(ai.date,35), today=new Date().toISOString().slice(0,10);
+      if(today<earliest){alert(`Eine TU ist frühestens ab dem ${formatDate(earliest)} möglich (35 Trächtigkeitstage).`);return}
+      $('pregnancyForm').classList.remove('hidden');$('pregDate').value=today;$('pregDate').min=earliest;
+    });
+    $('cancelPreg').addEventListener('click',()=>$('pregnancyForm').classList.add('hidden'));
+    $('savePreg').addEventListener('click',()=>{
+      const date=$('pregDate').value, result=$('pregResult').value;
+      if(!date){alert('Bitte ein Untersuchungsdatum eintragen.');return}
+      const ai=latest(a.inseminations);
+      if(!ai){alert('Für eine TU muss zuerst eine Besamung eingetragen sein.');return}
+      const earliest=addDays(ai.date,35);
+      if(date<earliest){alert(`Eine TU ist frühestens ab dem ${formatDate(earliest)} möglich (35 Trächtigkeitstage).`);return}
+      a.pregnancyChecks=a.pregnancyChecks||[];a.pregnancyChecks.push({id:crypto.randomUUID(),date,result,note:$('pregNote').value.trim(),createdAt:new Date().toISOString()});
+      if(result==='Tragend'){const ai=[...(a.inseminations||[])].filter(x=>x.date<=date).sort((x,y)=>y.date.localeCompare(x.date))[0];if(ai){a.confirmedPregnancy=true;a.expectedCalving=addDays(ai.date,283);a.dryDone=false;}}else if(result==='Nicht tragend'){a.confirmedPregnancy=false;a.expectedCalving='';}
+      persist();openDetail(id);toast('Trächtigkeitsuntersuchung gespeichert.');
+    });
+    $('deleteAnimal').addEventListener('click',()=>{if(confirm(`Tier ${a.stallNumber} wirklich dauerhaft löschen?`)){animals=animals.filter(x=>x.id!==id);persist();showView('homeView');toast('Tier gelöscht.')}});
+    showView('detailView');
+  }
+  function openForm(a=null){
+    $('animalForm').reset();$('editId').value=a?.id||'';$('formTitle').textContent=a?'Tier bearbeiten':'Neues Tier aufnehmen';
+    $('animalName').value=a?.name||'';$('earTag').value=a?.earTag||'';$('stallNumber').value=a?.stallNumber||'';$('category').value=a?.category||'Milchkuh';$('breed').value=a?.breed||'Holstein';$('birthDate').value=a?.birthDate||new Date().toISOString().slice(0,10);$('motherNumber').value=a?.motherNumber||'';$('fatherNumber').value=a?.fatherNumber||'';$('status').value=a?.status||'Aktiv';$('notes').value=a?.notes||'';
+    $('formModal').classList.add('show');
+  }
+  function closeForm(){$('formModal').classList.remove('show')}
+  $('animalForm').addEventListener('submit',e=>{
+    e.preventDefault();const id=$('editId').value, tag=$('earTag').value.trim(), stall=$('stallNumber').value.trim();
+    if(!tag){alert('Bitte eine Ohrmarkennummer eintragen.');return} const duplicate=animals.find(a=>a.id!==id&&(String(a.earTag||'').toLocaleLowerCase('de')===tag.toLocaleLowerCase('de')||(stall&&String(a.stallNumber||'').toLocaleLowerCase('de')===stall.toLocaleLowerCase('de'))));
+    if(duplicate){alert('Diese Ohrmarke oder Stallnummer ist bereits vergeben.');return}
+    const data={id:id||crypto.randomUUID(),name:$('animalName').value.trim(),earTag:tag,stallNumber:stall,category:$('category').value,breed:$('breed').value,birthDate:$('birthDate').value,motherNumber:$('motherNumber').value.trim(),fatherNumber:$('fatherNumber').value.trim(),status:$('status').value,notes:$('notes').value.trim(),updatedAt:new Date().toISOString()};
+    if(id)animals=animals.map(a=>a.id===id?{...a,...data}:a);else animals.push({...data,createdAt:new Date().toISOString()});
+    closeForm();persist();toast(id?'Tierdaten gespeichert.':'Tier aufgenommen.');if(id)openDetail(id);
+  });
+  $('addBtn').addEventListener('click',()=>openForm());$('closeModal').addEventListener('click',closeForm);$('cancelForm').addEventListener('click',closeForm);
+  $('formModal').addEventListener('click',e=>{if(e.target===$('formModal'))closeForm()});
+  $('searchInput').addEventListener('input',render);
+  $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));render()});
+  document.querySelectorAll('.navitem').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+  $('backBtn').addEventListener('click',()=>showView('homeView'));
+  function exportData(){const blob=new Blob([JSON.stringify({app:'Herdenmanager',version:5,exportedAt:new Date().toISOString(),animals},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='herdenmanager-sicherung-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Sicherung wird erstellt.')}
+  $('backupBtn').addEventListener('click',exportData);$('exportBtn').addEventListener('click',exportData);$('importBtn').addEventListener('click',()=>$('importFile').click());
+  $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());const incoming=Array.isArray(obj)?obj:obj.animals;if(!Array.isArray(incoming))throw new Error();if(!confirm(`${incoming.length} Tiere importieren? Vorhandene Tiere mit gleicher Ohrmarke oder Stallnummer werden übersprungen.`))return;let added=0;for(const a of incoming){if(!a.earTag)continue;if(animals.some(x=>x.earTag===a.earTag||(a.stallNumber&&x.stallNumber===a.stallNumber)))continue;animals.push({...a,id:a.id||crypto.randomUUID()});added++}persist();toast(`${added} Tiere importiert.`)}catch(err){alert('Die Datei konnte nicht gelesen werden. Bitte eine Herdenmanager-Sicherungsdatei verwenden.')}finally{e.target.value=''}});
+
+  // Version 4: neue Datenfelder werden ergänzend gespeichert; vorhandene Tierakten bleiben erhalten.
+  const addDays=(iso,n)=>{if(!iso)return '';const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+  const diffDays=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000);
+  function latest(arr){return [...(arr||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]||null}
+  function tasks(){const out=[],today=new Date().toISOString().slice(0,10);animals.filter(a=>a.status==='Aktiv').forEach(a=>{
+    const name=a.name||a.stallNumber, lastCalv=latest(a.calvings), lastAI=latest(a.inseminations), preg=latest(a.pregnancyChecks);
+    if(a.category==='Milchkuh'||a.category==='Färse'){
+      if(lastCalv){const due=addDays(lastCalv.date,Number(a.restDays??60));if(due<=today)out.push({a,type:'Besamung möglich',date:due,detail:'Individuelle Rastzeit erreicht',key:'rast'});}
+      if(lastAI && (!preg||preg.date<lastAI.date)){const due=addDays(lastAI.date,21);if(due<=today)out.push({a,type:'Trächtigkeitskontrolle fällig',date:due,detail:'21 Tage nach Besamung',key:'preg'});}
+    }
+    if(a.confirmedPregnancy&&a.expectedCalving){const dry=addDays(a.expectedCalving,-Number(a.dryDays??45));if(!a.dryDone&&dry<=addDays(today,7))out.push({a,type:'Trockenstellen',date:dry,detail:`${a.dryDays??45} Tage vor Kalbung`,key:'dry'});if(a.expectedCalving<=addDays(today,30))out.push({a,type:'Kalbung steht an',date:a.expectedCalving,detail:'Kalbetermin kontrollieren',key:'calving'});}
+    (a.reminders||[]).filter(r=>!r.done).forEach(r=>out.push({a,type:r.title,date:r.date,detail:r.note||'Wiedervorlage',key:'custom',reminder:r.id}));
+  });return out.sort((x,y)=>(x.date||'').localeCompare(y.date||''));}
+  function tuCandidates(){
+    const today=new Date().toISOString().slice(0,10);
+    return animals.filter(a=>a.status==='Aktiv'&&['Milchkuh','Färse'].includes(a.category)).map(a=>{
+      const ai=latest(a.inseminations);if(!ai)return null;
+      const check=latest(a.pregnancyChecks);if(check&&check.date>=ai.date)return null;
+      const tt=diffDays(ai.date,today);return tt>=35?{a,ai,tt}:null;
+    }).filter(Boolean).sort((x,y)=>x.ai.date.localeCompare(y.ai.date));
+  }
+  function printTuList(){
+    const list=tuCandidates();
+    const rows=list.map(x=>`<tr><td>${esc(x.a.name||'')}</td><td>${esc(x.a.earTag||'')}</td><td>${esc(x.a.stallNumber||'')}</td><td>${formatDate(x.ai.date)}</td><td>${x.tt}</td><td class="check">☐</td><td class="check">☐</td><td class="remarks"></td></tr>`).join('');
+    const html=`<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TU-Liste Herdenmanager</title><style>
+      body{font:12px Arial,sans-serif;color:#111;margin:18mm 12mm}h1{font-size:20px;margin:0 0 5px}p{margin:4px 0 14px}.date{margin:12px 0 16px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #555;padding:6px 4px;text-align:left;overflow-wrap:anywhere}th{background:#eee}td.check{text-align:center;font-size:18px;width:7%}td.remarks{height:34px}.sign{display:flex;gap:40px;margin-top:32px}.sign div{flex:1}.line{border-bottom:1px solid #222;height:32px;margin-top:4px}.signline{border-bottom:1px solid #222;height:40px;margin-top:6px}@media print{body{margin:12mm}.noprint{display:none}}</style></head><body>
+      <h1>Trächtigkeitsuntersuchung – Herdenmanager</h1><p>Untersuchungsliste · nur Tiere ab 35 Trächtigkeitstagen ohne eingetragene spätere TU</p><div class="date">Datum der Untersuchung: ____________________</div>
+      <table><thead><tr><th style="width:13%">Name</th><th style="width:18%">Ohrmarke</th><th style="width:9%">Stall-Nr.</th><th style="width:13%">Besamung</th><th style="width:6%">TT</th><th style="width:7%">Tragend</th><th style="width:9%">Nicht tragend</th><th style="width:25%">Bemerkungen</th></tr></thead><tbody>${rows||'<tr><td colspan="8">Aktuell keine TU-fälligen Tiere vorhanden.</td></tr>'}</tbody></table>
+      <div class="sign"><div><b>Landwirt</b><div class="line">Datum:</div><div class="signline">Unterschrift:</div></div><div><b>Tierarzt</b><div class="line">Datum:</div><div class="signline">Unterschrift:</div></div></div>
+      <p class="noprint" style="margin-top:24px">Zum Drucken oder als PDF speichern: Druckfunktion des Browsers verwenden.</p><script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>`;
+    const w=window.open('','_blank');if(!w){alert('Das Druckfenster wurde blockiert. Bitte Pop-ups für diese Seite erlauben.');return}w.document.open();w.document.write(html);w.document.close();
+  }
+  function renderTasks(){const t=tasks();$('taskCount').textContent=t.filter(x=>!x.future).length;$('calvingCount').textContent=t.filter(x=>x.type==='Kalbung steht an').length;
+    $('taskList').innerHTML=t.length?t.map((x,i)=>`<div class="task ${x.date<new Date().toISOString().slice(0,10)?'warn':''}"><strong>${esc(x.type)} · ${esc(x.a.name||x.a.stallNumber)}</strong><small>${formatDate(x.date)} · ${esc(x.detail)}</small><div class="event-actions"><button class="secondary" data-task-open="${esc(x.a.id)}">Tierakte öffnen</button>${['dry','custom'].includes(x.key)?`<button class="secondary" data-task-done="${i}">Erledigt</button>`:x.key==='preg'?`<button class="secondary" data-task-preg="${esc(x.a.id)}">Ergebnis eintragen</button>`:''}</div></div>`).join(''):'<p class="small">Aktuell keine offenen Aufgaben. Neue Termine entstehen automatisch aus den Tierdaten.</p>';
+    document.querySelectorAll('[data-task-open]').forEach(b=>b.onclick=()=>openDetail(b.dataset.taskOpen));
+    document.querySelectorAll('[data-task-done]').forEach(b=>b.onclick=()=>{const x=t[Number(b.dataset.taskDone)];if(x.key==='dry')x.a.dryDone=true;else if(x.key==='custom'){x.a.reminders=(x.a.reminders||[]).map(r=>r.id===x.reminder?{...r,done:true}:r)}persist();renderTasks();});
+    document.querySelectorAll('[data-task-preg]').forEach(b=>b.onclick=()=>{openDetail(b.dataset.taskPreg);const add=$('addPreg');if(add)add.click()});
+    const cows=animals.filter(a=>a.status==='Aktiv'&&a.category==='Milchkuh');let intervals=[];cows.forEach(a=>{const c=[...(a.calvings||[])].sort((x,y)=>x.date.localeCompare(y.date));for(let i=1;i<c.length;i++)intervals.push(diffDays(c[i-1].date,c[i].date));});
+    const insems=cows.flatMap(a=>a.inseminations||[]), confirmed=cows.filter(a=>latest(a.pregnancyChecks)?.result==='Tragend').length, rests=cows.filter(a=>a.calvings?.length&&a.inseminations?.length).map(a=>{const c=latest(a.calvings),ai=[...(a.inseminations||[])].filter(x=>x.date>=c.date).sort((x,y)=>x.date.localeCompare(y.date))[0];return ai?diffDays(c.date,ai.date):null}).filter(x=>x!==null);
+    $('reproMetrics').innerHTML=`<div class="stat"><strong>${intervals.length?(intervals.reduce((x,y)=>x+y,0)/intervals.length).toFixed(0)+' T':'–'}</strong><span>Ø Zwischenkalbezeit</span></div><div class="stat"><strong>${insems.length?(insems.length/cows.length).toFixed(1):'–'}</strong><span>Besamungen je Kuh (Bestand)</span></div><div class="stat"><strong>${cows.length?Math.round(confirmed/cows.length*100)+' %':'–'}</strong><span>Aktuell tragend laut letzter Kontrolle</span></div><div class="stat"><strong>${rests.length?(rests.reduce((x,y)=>x+y,0)/rests.length).toFixed(0)+' T':'–'}</strong><span>Ø Rastzeit (Kalbung bis Besamung)</span></div>`;
+    const due=tuCandidates();$('tuSummary').innerHTML=due.length?`<b>${due.length} Tiere TU-fällig</b><p class="small">${due.map(x=>esc(x.a.name||x.a.earTag)+' ('+x.tt+' TT)').join(' · ')}</p>`:'<p class="small">Aktuell keine TU-fälligen Tiere.</p>';$('printTuBtn').onclick=printTuList;
+  }
+  const oldRender=render;render=function(){oldRender();renderTasks()};
+  function addRecord(title,fields,done){let html=`<div class="panel"><h3>${title}</h3>`;fields.forEach(f=>html+=`<div class="field"><label>${f.label}</label>${f.type==='select'?`<select id="rec_${f.id}">${f.options.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input id="rec_${f.id}" type="${f.type||'text'}" value="${f.value||''}" placeholder="${f.placeholder||''}" ${f.required?'required':''}>`}</div>`);html+=`<div class="actions"><button class="primary" id="recSave">Speichern</button></div></div>`;$('recordModalBody').innerHTML=html;$('recordModal').classList.add('show');$('recSave').onclick=()=>{const v={};fields.forEach(f=>{v[f.id]=$('rec_'+f.id).value;if(f.required&&!v[f.id].trim())v._invalid=true});if(v._invalid){alert('Bitte alle Pflichtfelder ausfüllen.');return}delete v._invalid;done(v);$('recordModal').classList.remove('show');persist();if(currentId)openDetail(currentId);toast('Eintrag gespeichert.')};}
+  function addAnimalPanel(a){return `<div class="panel"><h3>Fruchtbarkeit & Termine</h3>${row('Individuelle Rastzeit',`${a.restDays??60} Tage`)}${row('Trockenstell-Vorlauf',`${a.dryDays??45} Tage`)}${row('Letzte Kalbung',formatDate(latest(a.calvings)?.date))}${row('Errechneter Kalbetermin',formatDate(a.expectedCalving))}<div class="event-actions"><button class="secondary" id="setRepro">Rast-/Trockenstellzeit ändern</button><button class="secondary" id="addHeat">Brunst beobachten</button><button class="secondary" id="addCalving">Kalbung eintragen</button><button class="secondary" id="addHealth">Gesundheit / Behandlung</button><button class="secondary" id="addReminder">Aufgabe vormerken</button><button class="secondary" id="addMovement">Tierbewegung</button></div>
+      <h3 style="margin-top:18px">Gesundheit & Behandlungen</h3>${(a.healthRecords||[]).map(x=>`<div class="event"><strong>${formatDate(x.date)} · ${esc(x.title)}</strong><small>${esc(x.treatment||'')}${x.dose?' · '+esc(x.dose):''}${x.note?' · '+esc(x.note):''}</small></div>`).join('')||'<p class="small">Noch keine Einträge.</p>'}
+      <h3 style="margin-top:18px">Kalbungen</h3>${(a.calvings||[]).map(x=>`<div class="event"><strong>${formatDate(x.date)} · ${esc(x.outcome||'Kalbung')}</strong><small>${esc(x.sex||'')} ${x.weight?'· '+esc(x.weight)+' kg':''} ${x.note?'· '+esc(x.note):''}</small></div>`).join('')||'<p class="small">Noch keine Kalbungen eingetragen.</p>'}
+      <h3 style="margin-top:18px">Brunstbeobachtungen</h3>${(a.heats||[]).map(x=>`<div class="event"><strong>${formatDate(x.date)} · ${esc(x.time||'')}</strong><small>${esc(x.note||'Brunst beobachtet')}</small></div>`).join('')||'<p class="small">Noch keine Beobachtungen.</p>'}
+      <h3 style="margin-top:18px">Tierbewegungen</h3>${(a.movements||[]).map(x=>`<div class="event"><strong>${formatDate(x.date)} · ${esc(x.type)}</strong><small>${esc(x.reason||'')}</small></div>`).join('')||'<p class="small">Noch keine Bewegungen.</p>'}</div>`}
+  // Insert record modal once; detail panel is appended on every open.
+  const modal=document.createElement('div');modal.id='recordModal';modal.className='modalbg';modal.innerHTML='<div class="modal"><div class="modalhead"><h2>Eintrag</h2><button class="close" id="recordClose">✕</button></div><div id="recordModalBody"></div></div>';document.body.appendChild(modal);$('recordClose').onclick=()=>$('recordModal').classList.remove('show');
+  const baseOpenDetail=openDetail;openDetail=function(id){baseOpenDetail(id);const a=animals.find(x=>x.id===id);if(!a)return;$('detailContent').insertAdjacentHTML('beforeend',addAnimalPanel(a));
+    $('setRepro').onclick=()=>addRecord('Individuelle Fristen',[{id:'rest',label:'Rastzeit in Tagen',type:'number',value:a.restDays??60},{id:'dry',label:'Trockenstellen vor Kalbung (Tage)',type:'number',value:a.dryDays??45}],v=>{a.restDays=Math.max(0,Number(v.rest));a.dryDays=Math.max(0,Number(v.dry))});
+    $('addHeat').onclick=()=>addRecord('Brunstbeobachtung',[{id:'date',label:'Datum',type:'date',value:new Date().toISOString().slice(0,10)},{id:'time',label:'Uhrzeit',type:'time'},{id:'note',label:'Bemerkung'}],v=>{a.heats=a.heats||[];a.heats.push({...v});a.reminders=a.reminders||[];a.reminders.push({id:crypto.randomUUID(),title:'Brunst / Besamung nachkontrollieren',date:addDays(v.date,21),note:'21 Tage nach Brunstbeobachtung'});});
+    $('addCalving').onclick=()=>{
+      const firstCalving=a.category!=='Milchkuh';
+      const fields=[
+        {id:'date',label:'Kalbedatum',type:'date',value:new Date().toISOString().slice(0,10),required:true},
+        {id:'time',label:'Uhrzeit',type:'time'},
+        {id:'sex',label:'Geschlecht des Kalbes',type:'select',options:['Weiblich','Männlich','Unbekannt']},
+        {id:'weight',label:'Geburtsgewicht (kg)',type:'number'},
+        {id:'outcome',label:'Ergebnis',type:'select',options:['Lebend geboren','Totgeburt']},
+        {id:'calfEarTag',label:'Ohrmarkennummer des Kalbes',required:true,placeholder:'Ohrmarke des neugeborenen Kalbes'},
+        {id:'calfName',label:'Name des Kalbes',placeholder:'Name vergeben'},
+        {id:'note',label:'Geburtsverlauf / Nachgeburt / Kolostrum'}
+      ];
+      if(firstCalving)fields.splice(5,0,{id:'newStall',label:'Stallnummer der Milchkuh (erste Kalbung)',value:a.stallNumber||'',required:true,placeholder:'Stallnummer der Kuh'});
+      addRecord('Kalbung eintragen – Kalb wird automatisch angelegt',fields,v=>{
+        const calfTag=v.calfEarTag.trim();
+        if(animals.some(x=>String(x.earTag||'').toLocaleLowerCase('de')===calfTag.toLocaleLowerCase('de'))){alert('Diese Ohrmarkennummer ist bereits vergeben.');return}
+        if(firstCalving&&v.newStall&&animals.some(x=>x.id!==a.id&&String(x.stallNumber||'').toLocaleLowerCase('de')===v.newStall.trim().toLocaleLowerCase('de'))){alert('Diese Stallnummer ist bereits vergeben.');return}
+        a.calvings=a.calvings||[];
+        const calfId=crypto.randomUUID();
+        const sire=latest(a.inseminations);
+        const calf={id:calfId,name:v.calfName.trim(),earTag:calfTag,stallNumber:'',category:'Kalb',breed:a.breed||'Holstein',birthDate:v.date,motherNumber:a.stallNumber||a.earTag,motherId:a.id,fatherNumber:sire?.bullNumber||'',status:v.outcome==='Totgeburt'?'Abgegangen':'Aktiv',notes:`${v.outcome||'Lebend geboren'}${v.weight?' · '+v.weight+' kg':''}${v.note?' · '+v.note:''}`,createdAt:new Date().toISOString(),calfSex:v.sex,calvingTime:v.time||''};
+        animals.push(calf);
+        a.calvings.push({date:v.date,time:v.time||'',sex:v.sex,weight:v.weight,outcome:v.outcome,note:v.note,calfId,calfEarTag:calfTag});
+        if(firstCalving){if(v.newStall)a.stallNumber=v.newStall.trim();a.category='Milchkuh';}
+        a.expectedCalving='';a.confirmedPregnancy=false;a.dryDone=false;
+      });
+    };
+    $('addHealth').onclick=()=>addRecord('Gesundheit / Behandlung',[{id:'date',label:'Datum',type:'date',value:new Date().toISOString().slice(0,10)},{id:'title',label:'Diagnose / Anlass'},{id:'treatment',label:'Behandlung / Medikament'},{id:'dose',label:'Dosierung'},{id:'note',label:'Nachkontrolle / Bemerkung'}],v=>{a.healthRecords=a.healthRecords||[];a.healthRecords.push(v);});
+    $('addReminder').onclick=()=>addRecord('Aufgabe vormerken',[{id:'title',label:'Aufgabe'},{id:'date',label:'Fällig am',type:'date',value:new Date().toISOString().slice(0,10)},{id:'note',label:'Bemerkung'}],v=>{a.reminders=a.reminders||[];a.reminders.push({...v,id:crypto.randomUUID(),done:false});});
+    $('addMovement').onclick=()=>addRecord('Tierbewegung',[{id:'date',label:'Datum',type:'date',value:new Date().toISOString().slice(0,10)},{id:'type',label:'Art',type:'select',options:['Zugang','Verkauf','Schlachtung','Abgang','Sonstiges']},{id:'reason',label:'Grund / Ziel'}],v=>{a.movements=a.movements||[];a.movements.push(v);if(['Verkauf','Schlachtung','Abgang'].includes(v.type)){a.status=v.type==='Verkauf'?'Verkauft':'Abgegangen';}});
+  };
+  // Successful pregnancy check automatically creates the estimated calving and dry-off dates.
+  const oldDetailSaveHook='';
+
+    if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  render();
+})();
+</script>
+</body>
+</html>
