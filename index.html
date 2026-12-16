@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Herdenmanager">
-  <meta name="description" content="Einfaches Herdenmanagement für deinen Rinderbestand.">
+  <meta name="application-version" content="8.1.0">\n  <meta name="description" content="Einfaches Herdenmanagement für deinen Rinderbestand.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
   <title>Herdenmanager</title>
@@ -38,6 +38,20 @@
     .back{border:0;background:transparent;color:var(--green);font-weight:700;padding:4px 0 12px}.notice{font-size:12px;color:var(--muted);line-height:1.45;margin-top:10px}.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d3024;color:white;padding:11px 16px;border-radius:12px;box-shadow:var(--shadow);z-index:20;display:none;max-width:90%;font-size:14px}
     .modalbg{position:fixed;inset:0;background:#101b14a8;z-index:10;display:none;align-items:flex-end;justify-content:center}.modalbg.show{display:flex}.modal{width:100%;max-width:760px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.modalhead h2{margin:0;font-size:20px}.close{border:0;background:#e8eee9;border-radius:10px;padding:8px 11px;font-size:18px}
     .hidden{display:none!important}.task{padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;margin:8px 0}.task strong{display:block}.task small{color:var(--muted)}.metric{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric .stat{padding:12px}.warn{border-left:4px solid #d59b27}.good{border-left:4px solid #4d8b63}.small{font-size:12px;color:var(--muted)}.event{padding:12px 0;border-bottom:1px solid #edf1ee}.event:last-child{border:0}.event strong{display:block}.event small{display:block;color:var(--muted);margin-top:4px}.event-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}@media(min-width:650px){main{padding:22px}.modalbg{align-items:center}.modal{border-radius:22px;max-height:88vh;width:min(650px,95vw)}}
+
+    /* Version 8: einheitliche, gut bedienbare iPhone-Oberfläche */
+    button{ -webkit-tap-highlight-color:transparent; }
+    button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8bb59a;outline-offset:2px}
+    .primary,.secondary,.danger{min-height:44px}
+    .metric-card{min-height:104px;display:flex;flex-direction:column;justify-content:space-between}
+    .metric-card small{font-size:11px;font-weight:650;letter-spacing:.01em}
+    .metric-card strong{font-size:25px;font-variant-numeric:tabular-nums}
+    .panel{padding:16px}
+    .dash-head{scroll-margin-top:12px}
+    #animalInventory{scroll-margin-top:16px}
+    .navitem{min-height:52px}
+    @media(max-width:390px){main{padding:14px}.metric-grid{gap:7px}.metric-card{padding:10px;min-height:100px}.metric-card strong{font-size:22px}.panel{padding:14px}}
+    @media(prefers-reduced-motion:no-preference){.primary,.secondary,.navitem,.animal,.metric-card{transition:transform .12s ease,background-color .12s ease,border-color .12s ease}}
   </style>
 </head>
 <body>
@@ -102,7 +116,7 @@
       </div>
       <div class="panel">
         <h3>Über Herdenmanager</h3>
-        <div class="detailrow"><span>Version</span><span>Version 8</span></div>
+        <div class="detailrow"><span>Version</span><span>Version 8.1</span></div>
         <div class="detailrow"><span>Speicherung</span><span>Lokal im Browser</span></div>
         <div class="detailrow"><span>Internet</span><span>Für Dateneingabe nicht nötig, sobald geladen</span></div>
         <p class="notice">Noch kein Ersatz für gesetzliche Bestands- oder Arzneimitteldokumentation. Cloud-Synchronisierung und automatische Push-Mitteilungen sind noch nicht enthalten. Termine erscheinen in der Aufgabenübersicht, sobald die App geöffnet wird.</p>
@@ -156,7 +170,7 @@
   function persist(){localStorage.setItem(KEY,JSON.stringify(animals));render()}
   function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
   function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display='none',2600)}
-  function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.view===id));window.scrollTo(0,0)}
+  function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.view===id&&n.dataset.action!=='animals'));window.scrollTo(0,0)}
   let metricPeriod='90', metricGroup='Alle';
   function metricAnimals(){return animals.filter(a=>a.status==='Aktiv'&&(metricGroup==='Alle'?['Milchkuh','Färse'].includes(a.category):a.category===metricGroup));}
   function metricWindow(){const today=new Date().toISOString().slice(0,10);if(metricPeriod==='all')return {today,from:'0001-01-01'};const days=Number(metricPeriod);return {today,from:addDays(today,-(days-1))};}
@@ -295,7 +309,7 @@
   $('formModal').addEventListener('click',e=>{if(e.target===$('formModal'))closeForm()});
   $('searchInput').addEventListener('input',render);
   $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));render()});
-  document.querySelectorAll('.navitem').forEach(b=>b.addEventListener('click',()=>{showView(b.dataset.view);if(b.dataset.action==='animals')setTimeout(()=>$('animalInventory').scrollIntoView({behavior:'smooth',block:'start'}),50)}));
+  document.querySelectorAll('.navitem').forEach(b=>b.addEventListener('click',()=>{showView(b.dataset.view);document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n===b));if(b.dataset.action==='animals')setTimeout(()=>$('animalInventory').scrollIntoView({behavior:'smooth',block:'start'}),50)}));
   $('backBtn').addEventListener('click',()=>showView('homeView'));
   function exportData(){const blob=new Blob([JSON.stringify({app:'Herdenmanager',version:8,exportedAt:new Date().toISOString(),animals},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='herdenmanager-sicherung-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Sicherung wird erstellt.')}
   $('backupBtn').addEventListener('click',exportData);$('exportBtn').addEventListener('click',exportData);$('importBtn').addEventListener('click',()=>$('importFile').click());
@@ -453,7 +467,11 @@
   // Successful pregnancy check automatically creates the estimated calving and dry-off dates.
   const oldDetailSaveHook='';
 
-    if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+      navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+        .then(reg=>{reg.update().catch(()=>{});})
+        .catch(()=>{});
+    }
   render();
 })();
 </script>

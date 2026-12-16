@@ -1,29 +1,30 @@
-Herdenmanager – Version 8
+HERDENMANAGER – VERSION 8.1
 
-Aktualisierung:
-1. In Version 7 zuerst über ⇩ oder Einstellungen > Daten exportieren eine JSON-Sicherung erstellen.
+Diese Version baut auf der letzten bestätigten funktionierenden Version 7 auf.
+Die Datenstruktur und der lokale Speicher-Schlüssel bleiben unverändert:
+herdenmanager_animals_v1
+
+WICHTIG VOR DEM UPDATE
+1. In Version 7 eine JSON-Datensicherung exportieren.
 2. ZIP-Datei entpacken.
-3. Alle Dateien aus dem Ordner Herdenmanager im GitHub-Repository ersetzen/hochladen.
-4. Insbesondere index.html, sw.js, manifest.webmanifest und beide Icons hochladen.
-5. App in Safari neu laden. Falls die alte Version erscheint, Safari vollständig schließen und erneut öffnen.
-6. Die bisherigen Tierdaten bleiben bei einem normalen Update auf demselben iPhone im Browser gespeichert. Bei Bedarf kann die JSON-Sicherung über Einstellungen > Sicherung importieren eingespielt werden.
+3. Dateien aus dem Ordner Herdenmanager in das Hauptverzeichnis des GitHub-Repositorys hochladen und vorhandene Dateien ersetzen.
+4. Commit durchführen und auf die Veröffentlichung warten.
+5. Die Web-App online öffnen. Die neue Service-Worker-Version aktualisiert den App-Cache.
 
-Version 8:
-- Moderne, schlichte und iPhone-freundliche Gestaltung.
-- Startseite als Cockpit mit sechs Fruchtbarkeitskennzahlen.
-- Filter für 30 / 90 Tage / 6 Monate / 12 Monate / Gesamthistorie sowie Kühe und Färsen.
-- Aufgaben-Kurzüberblick auf der Startseite.
-- TU-Druckliste im DIN-A4-Querformat mit wiederholter Tabellenüberschrift, breiter Bemerkungsspalte und Ergebnisfeldern.
-- Bestehende Tierdatenstruktur und lokale Speicherung bleiben erhalten.
-- Bestehende Funktionen aus Version 7 bleiben enthalten.
+DIESE VERSION ENTHÄLT
+- Modernisierte, schlichte iPhone-Oberfläche.
+- Startübersicht mit sechs Fruchtbarkeitskennzahlen.
+- Filter für 30, 90, 180 und 365 Tage sowie Gesamtzeitraum.
+- Getrennte Auswertung für Kühe und Färsen.
+- Aufgabenübersicht und zentrale Termine.
+- TU-Druckliste im DIN-A4-Querformat mit wiederholtem Tabellenkopf.
+- Verbesserte Navigation zwischen Übersicht, Tiere, Aufgaben und Einstellungen.
 
-Kennzahl-Hinweise:
-- Besamungsindex: Besamungen im Zeitraum geteilt durch zugeordnete, bestätigte Trächtigkeiten.
-- Erstbesamungserfolg: Anteil der im Zeitraum erstbesamten Tiere mit zugeordneter bestätigter Trächtigkeit.
-- Rastzeit: Kalbung bis erste folgende Besamung.
-- Güstzeit: Kalbung bis zugeordnete erfolgreiche Besamung.
-- Zwischenkalbezeit: Abstand zwischen zwei Kalbungen.
-- Trächtigkeitsrate: Anteil der im Zeitraum besamten Tiere mit bestätigter Trächtigkeit.
+DATENSCHUTZ UND DATEN
+Die Tierdaten werden weiterhin lokal im Browser gespeichert.
+Der Speicher-Schlüssel wurde bewusst nicht geändert.
+Der Service Worker löscht ausschließlich alte App-Caches, niemals localStorage.
+Vor jedem größeren Update trotzdem eine JSON-Datensicherung erstellen.
 
-Wichtiger Hinweis:
-Die App speichert weiterhin lokal im Browser dieses Geräts. Es gibt keine automatische Cloud-Synchronisierung. Regelmäßig JSON-Sicherungen exportieren und sicher aufbewahren. Fruchtbarkeitskennzahlen sind nur so vollständig wie die erfassten Besamungen, TU und Kalbungen; insbesondere bei unvollständiger Historie können Werte fehlen oder abweichen.
+HINWEIS
+Nach dem Upload kann es je nach GitHub-Pages-Veröffentlichung kurz dauern, bis die neue Version online verfügbar ist.
