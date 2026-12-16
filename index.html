@@ -12,15 +12,15 @@
   <link rel="apple-touch-icon" href="icon-192.png">
   <title>Herdenmanager</title>
   <style>
-    :root{--green:#315b45;--green2:#eaf1ec;--ink:#17231c;--muted:#68756d;--line:#e1e8e3;--bg:#f5f7f5;--white:#fff;--red:#b42318;--amber:#8a5a00;--shadow:0 8px 26px rgba(27,52,36,.07)}
+    :root{--green:#315b45;--green2:#eaf1ec;--ink:#17231c;--muted:#68756d;--line:#e5ebe6;--bg:#f7f9f7;--white:#fff;--red:#b42318;--amber:#8a5a00;--shadow:0 3px 14px rgba(27,52,36,.045)}
     *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
     button,input,select,textarea{font:inherit} button{cursor:pointer}
     .app{max-width:760px;margin:0 auto;min-height:100vh;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
-    header{background:var(--green);color:white;padding:calc(18px + env(safe-area-inset-top)) 18px 22px;border-radius:0 0 22px 22px}
+    header{background:var(--green);color:white;padding:calc(16px + env(safe-area-inset-top)) 18px 18px;border-radius:0 0 20px 20px}
     .topline{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:23px;font-weight:750;letter-spacing:-.5px}.sub{opacity:.82;font-size:13px;margin-top:4px}
     .header-actions{display:flex;gap:8px}.iconbtn{border:1px solid #ffffff55;background:#ffffff18;color:white;border-radius:12px;padding:10px 12px}
     main{padding:18px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:-3px}
-    .stat{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow)}.stat strong{display:block;font-size:27px;line-height:1.15}.stat span{font-size:13px;color:var(--muted)}
+    .stat{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:var(--shadow)}.stat strong{display:block;font-size:27px;line-height:1.15}.stat span{font-size:13px;color:var(--muted)}
     .section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:23px 0 12px}.section-head h2{font-size:18px;margin:0}
     .primary{background:var(--green);color:white;border:0;border-radius:13px;padding:13px 16px;font-weight:650}.secondary{background:white;color:var(--green);border:1px solid #cbd9cf;border-radius:13px;padding:12px 14px;font-weight:600}.danger{color:var(--red);background:#fff;border:1px solid #f0c8c4;border-radius:12px;padding:11px 13px}
     .searchwrap{position:relative;margin:12px 0}.searchwrap input{width:100%;padding:14px 14px 14px 43px;border:1px solid var(--line);border-radius:14px;background:white;outline:none}.searchwrap span{position:absolute;left:14px;top:12px;font-size:19px;color:var(--muted)}
@@ -28,9 +28,9 @@
     .animal-list{display:grid;gap:9px}.animal{width:100%;text-align:left;background:white;border:1px solid var(--line);border-radius:15px;padding:14px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 9px rgba(20,40,28,.03);color:inherit}.avatar{width:43px;height:43px;flex:none;border-radius:13px;background:var(--green2);display:grid;place-items:center;font-size:22px}.animal-main{min-width:0;flex:1}.animal-title{font-weight:700}.animal-meta{font-size:13px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}.chev{color:#8a968e;font-size:23px}
     .empty{background:white;border:1px dashed #cbd8ce;border-radius:16px;padding:28px 18px;text-align:center;color:var(--muted)}.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:7px}.empty .primary{margin-top:15px}
     nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#ffffffed;backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:9px 14px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center}
-    .navinner{width:100%;max-width:760px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.navitem{border:0;background:transparent;color:var(--muted);padding:7px 4px;border-radius:12px;font-size:12px}.navitem .ico{display:block;font-size:20px;margin-bottom:3px}.navitem.active{color:var(--green);background:var(--green2);font-weight:700}
+    .navinner{width:100%;max-width:760px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.navitem{border:0;background:transparent;color:var(--muted);padding:7px 4px;border-radius:12px;font-size:12px}.navitem .ico{display:block;font-size:20px;margin-bottom:3px}.navitem.active{color:var(--green);background:var(--green2);font-weight:700}.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric-card{border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px;text-align:left;color:inherit;box-shadow:var(--shadow);min-width:0}.metric-card strong{display:block;font-size:23px;line-height:1.2;margin:5px 0}.metric-card span{font-size:12px;color:var(--muted);line-height:1.35;display:block}.metric-card small{font-size:10px;color:var(--muted)}.metric-filter{display:flex;gap:7px;overflow:auto;padding:2px 0 5px}.metric-filter button{border:1px solid var(--line);background:white;border-radius:999px;padding:8px 11px;font-size:12px;white-space:nowrap;color:var(--muted)}.metric-filter button.active{background:var(--green2);border-color:#b7cbbd;color:var(--green);font-weight:700}.quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.quick-actions button{min-height:48px}.dash-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:20px 0 10px}.dash-head h2{font-size:18px;margin:0}.subtle{font-size:12px;color:var(--muted)}.metric-card:active,.animal:active,.navitem:active{transform:scale(.99)}
     .view{display:none}.view.active{display:block}
-    .panel{background:white;border:1px solid var(--line);border-radius:17px;padding:17px;margin-top:12px}.panel h3{margin:0 0 14px;font-size:17px}
+    .panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px;box-shadow:var(--shadow)}.panel h3{margin:0 0 14px;font-size:17px}
     .field{margin-bottom:14px}.field label{display:block;font-size:13px;font-weight:650;color:#435148;margin-bottom:7px}.field input,.field select,.field textarea{width:100%;border:1px solid #d6dfd8;border-radius:11px;padding:12px;background:#fff;color:var(--ink);outline:none}.field textarea{min-height:85px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #315b4518}
     .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.actions button{flex:1}
     .detailtop{display:flex;gap:13px;align-items:center}.detailtop .avatar{width:56px;height:56px;font-size:27px}.detailtop h2{margin:0;font-size:21px}.detailtop p{margin:5px 0 0;color:var(--muted);font-size:13px}
@@ -50,11 +50,25 @@
   </header>
   <main>
     <section id="homeView" class="view active">
+      <div class="dash-head"><h2>Deine Herde</h2><span class="subtle" id="todayLabel"></span></div>
       <div class="stats">
-        <div class="stat"><strong id="totalCount">0</strong><span>Tiere insgesamt</span></div>
+        <div class="stat"><strong id="totalCount">0</strong><span>Aktive Tiere</span></div>
         <div class="stat"><strong id="cowCount">0</strong><span>Milchkühe</span></div>
       </div>
-      <div class="section-head"><h2>Tierbestand</h2><button class="primary" id="addBtn">＋ Tier aufnehmen</button></div>
+      <div class="panel">
+        <div class="dash-head" style="margin:0 0 10px"><h2>Fruchtbarkeit</h2><span class="subtle">Kennzahlen</span></div>
+        <div class="metric-filter" id="metricFilters">
+          <button class="active" data-period="90">90 Tage</button><button data-period="30">30 Tage</button><button data-period="180">6 Monate</button><button data-period="365">12 Monate</button><button data-period="all">Gesamt</button>
+        </div>
+        <div class="metric-filter" id="metricGroups"><button class="active" data-group="Alle">Alle</button><button data-group="Milchkuh">Kühe</button><button data-group="Färse">Färsen</button></div>
+        <div class="metric-grid" id="homeMetrics"></div><div id="metricDetail" class="small" hidden></div>
+        <p class="notice" id="metricNote">Kennzahlen basieren auf den erfassten Tierdaten. Fehlende Angaben werden nicht als 0 gewertet.</p>
+      </div>
+      <div class="panel">
+        <div class="dash-head" style="margin:0 0 10px"><h2>Auf einen Blick</h2><button class="secondary" id="openTasksBtn" type="button">Alle Aufgaben</button></div>
+        <div id="homeTaskSummary" class="small">Aufgaben werden geladen …</div>
+      </div>
+      <div class="section-head" id="animalInventory"><h2>Tierbestand</h2><button class="primary" id="addBtn">＋ Tier aufnehmen</button></div>
       <div class="searchwrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Name, Ohrmarke oder Stallnummer suchen…" autocomplete="off"></div>
       <div class="filters" id="filters">
         <button class="chip active" data-filter="Alle">Alle</button>
@@ -88,7 +102,7 @@
       </div>
       <div class="panel">
         <h3>Über Herdenmanager</h3>
-        <div class="detailrow"><span>Version</span><span>Version 0.5</span></div>
+        <div class="detailrow"><span>Version</span><span>Version 8</span></div>
         <div class="detailrow"><span>Speicherung</span><span>Lokal im Browser</span></div>
         <div class="detailrow"><span>Internet</span><span>Für Dateneingabe nicht nötig, sobald geladen</span></div>
         <p class="notice">Noch kein Ersatz für gesetzliche Bestands- oder Arzneimitteldokumentation. Cloud-Synchronisierung und automatische Push-Mitteilungen sind noch nicht enthalten. Termine erscheinen in der Aufgabenübersicht, sobald die App geöffnet wird.</p>
@@ -97,7 +111,7 @@
   </main>
   <nav><div class="navinner">
     <button class="navitem active" data-view="homeView"><span class="ico">⌂</span>Übersicht</button>
-    <button class="navitem" data-view="homeView"><span class="ico">🐄</span>Tiere</button>
+    <button class="navitem" data-view="homeView" data-action="animals"><span class="ico">🐄</span>Tiere</button>
     <button class="navitem" data-view="tasksView"><span class="ico">📅</span>Aufgaben</button>
     <button class="navitem" data-view="settingsView"><span class="ico">⚙</span>Einstellungen</button>
   </div></nav>
@@ -143,7 +157,54 @@
   function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
   function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display='none',2600)}
   function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.view===id));window.scrollTo(0,0)}
+  let metricPeriod='90', metricGroup='Alle';
+  function metricAnimals(){return animals.filter(a=>a.status==='Aktiv'&&(metricGroup==='Alle'?['Milchkuh','Färse'].includes(a.category):a.category===metricGroup));}
+  function metricWindow(){const today=new Date().toISOString().slice(0,10);if(metricPeriod==='all')return {today,from:'0001-01-01'};const days=Number(metricPeriod);return {today,from:addDays(today,-(days-1))};}
+  function mean(values){const v=values.filter(x=>Number.isFinite(x)&&x>=0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;}
+  function metricData(){
+    const {today,from}=metricWindow(), herd=metricAnimals(), cows=herd;
+    const services=cows.flatMap(a=>(a.inseminations||[]).filter(x=>x.date>=from&&x.date<=today).map(ai=>({a,ai})));
+    const positive=[];
+    cows.forEach(a=>(a.pregnancyChecks||[]).filter(p=>p.result==='Tragend'&&p.date>=from&&p.date<=today).forEach(p=>{
+      let ai=(a.inseminations||[]).find(x=>x.id&&x.id===p.inseminationId);
+      if(!ai)ai=latest((a.inseminations||[]).filter(x=>x.date<=p.date));
+      if(ai&&ai.date>=from&&ai.date<=today)positive.push({a,p,ai});
+    }));
+    const positiveByAI=new Map();positive.forEach(x=>positiveByAI.set(x.ai.id||`${x.a.id}-${x.ai.date}`,x));
+    const successful=positiveByAI.size;
+    const firstEligible=[];cows.forEach(a=>{const all=[...(a.inseminations||[])].filter(x=>x.date&&x.date<=today).sort((x,y)=>x.date.localeCompare(y.date));const calvings=[...(a.calvings||[])].filter(x=>x.date&&x.date<=today).sort((x,y)=>x.date.localeCompare(y.date));all.filter(x=>x.date>=from&&x.date<=today).forEach(ai=>{const previousCalving=latest(calvings.filter(c=>c.date<=ai.date));const cycleStart=previousCalving?.date||'0001-01-01';const earlier=all.some(x=>x.date>=cycleStart&&x.date<ai.date);if(!earlier)firstEligible.push({a,first:ai});});});
+    let firstOK=0;firstEligible.forEach(({a,first})=>{if(positive.some(x=>x.a.id===a.id&&x.ai.id===first.id))firstOK++;});
+    const rest=[],openDays=[],intervals=[];
+    cows.forEach(a=>{
+      const calvings=[...(a.calvings||[])].filter(x=>x.date&&x.date<=today).sort((x,y)=>x.date.localeCompare(y.date));
+      for(let i=1;i<calvings.length;i++)if(calvings[i].date>=from)intervals.push(diffDays(calvings[i-1].date,calvings[i].date));
+      calvings.forEach(c=>{if(c.date<from)return;const firstAI=(a.inseminations||[]).filter(x=>x.date>=c.date&&x.date<=today).sort((x,y)=>x.date.localeCompare(y.date))[0];if(firstAI)rest.push(diffDays(c.date,firstAI.date));
+        const conception=positive.filter(x=>x.a.id===a.id&&x.ai.date>=c.date&&x.ai.date<=today).sort((x,y)=>x.ai.date.localeCompare(y.ai.date))[0];if(conception)openDays.push(diffDays(c.date,conception.ai.date));
+      });
+    });
+    const inseminatedAnimals=new Set(services.map(x=>x.a.id));const pregnantAnimals=new Set(positive.map(x=>x.a.id));const pregnancyRate=inseminatedAnimals.size?([...pregnantAnimals].filter(id=>inseminatedAnimals.has(id)).length/inseminatedAnimals.size)*100:null;
+    return {services:services.length,successful,index:successful?services.length/successful:null,perCow:herd.length?services.length/herd.length:null,firstRate:firstEligible.length?firstOK/firstEligible.length*100:null,rest:mean(rest),open:mean(openDays),interval:mean(intervals),pregnancyRate,from,today,herdCount:herd.length};
+  }
+  function renderHomeMetrics(){
+    const m=metricData(), items=[
+      ['Besamungsindex',m.index===null?'–':m.index.toFixed(2),'Besamungen je bestätigter Trächtigkeit'],
+      ['Erstbesamungserfolg',m.firstRate===null?'–':m.firstRate.toFixed(1)+' %','Erste Besamung mit bestätigter Trächtigkeit'],
+      ['Ø Rastzeit',m.rest===null?'–':m.rest.toFixed(0)+' Tage','Kalbung bis erste Besamung'],
+      ['Ø Güstzeit',m.open===null?'–':m.open.toFixed(0)+' Tage','Kalbung bis erfolgreiche Besamung'],
+      ['Ø Zwischenkalbezeit',m.interval===null?'–':m.interval.toFixed(0)+' Tage','Abstand zwischen zwei Kalbungen'],
+      ['Trächtigkeitsrate',m.pregnancyRate===null?'–':m.pregnancyRate.toFixed(1)+' %','Bestätigte Trächtigkeiten je besamter Kuh']
+    ];
+    $('homeMetrics').innerHTML=items.map((x,i)=>`<button class="metric-card" type="button" data-metric="${i}"><small>${x[0]}</small><strong>${x[1]}</strong><span>${x[2]}</span></button>`).join('');
+    $('metricNote').textContent=`Zeitraum: ${metricPeriod==='all'?'Gesamte Datenhistorie':formatDate(m.from)+' bis '+formatDate(m.today)} · ${metricGroup==='Alle'?'Kühe und Färsen':metricGroup==='Milchkuh'?'Milchkühe':'Färsen'} · ${m.herdCount} Tiere im Nenner der Bestandsauswertung. Fehlende Werte bleiben leer.`;
+  }
+  $('metricFilters').addEventListener('click',e=>{const b=e.target.closest('[data-period]');if(!b)return;metricPeriod=b.dataset.period;$('metricFilters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));renderHomeMetrics()});
+  $('metricGroups').addEventListener('click',e=>{const b=e.target.closest('[data-group]');if(!b)return;metricGroup=b.dataset.group;$('metricGroups').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));renderHomeMetrics()});
+  $('homeMetrics').addEventListener('click',e=>{const b=e.target.closest('[data-metric]');if(!b)return;const defs=['Alle Besamungen im gewählten Zeitraum geteilt durch die Anzahl der zugeordneten, bestätigten Trächtigkeiten.','Anteil der Tiere, deren erste Besamung im Zeitraum zu einer bestätigten Trächtigkeit geführt hat.','Zeitraum vom letzten Kalbedatum bis zur ersten darauffolgenden Besamung.','Zeitraum vom letzten Kalbedatum bis zur Besamung, die später durch eine TU als tragend bestätigt wurde.','Durchschnittlicher Abstand zwischen zwei aufeinanderfolgenden Kalbungen.','Anteil der im Zeitraum besamten Tiere, bei denen im Zeitraum eine Trächtigkeit bestätigt wurde.'];const d=$('metricDetail');d.hidden=false;d.textContent=defs[Number(b.dataset.metric)]});
+  $('openTasksBtn').addEventListener('click',()=>showView('tasksView'));
+  function renderHomeSummary(){const t=tasks(),today=new Date().toISOString().slice(0,10),due=t.filter(x=>x.date<=today).length,calv=t.filter(x=>x.key==='calving').length,tu=tuCandidates().length;$('homeTaskSummary').innerHTML=`<div class="detailrow"><span>Heute / überfällig</span><b>${due}</b></div><div class="detailrow"><span>Offene TU</span><b>${tu}</b></div><div class="detailrow"><span>Anstehende Kalbungen</span><b>${calv}</b></div>`;}
   function render(){
+    $('todayLabel').textContent=new Date().toLocaleDateString('de-DE',{day:'2-digit',month:'short',year:'numeric'});
+    renderHomeMetrics();renderHomeSummary();
     $('totalCount').textContent=animals.filter(a=>a.status==='Aktiv').length;
     $('cowCount').textContent=animals.filter(a=>a.status==='Aktiv'&&a.category==='Milchkuh').length;
     const q=$('searchInput').value.trim().toLocaleLowerCase('de');
@@ -234,9 +295,9 @@
   $('formModal').addEventListener('click',e=>{if(e.target===$('formModal'))closeForm()});
   $('searchInput').addEventListener('input',render);
   $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));render()});
-  document.querySelectorAll('.navitem').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+  document.querySelectorAll('.navitem').forEach(b=>b.addEventListener('click',()=>{showView(b.dataset.view);if(b.dataset.action==='animals')setTimeout(()=>$('animalInventory').scrollIntoView({behavior:'smooth',block:'start'}),50)}));
   $('backBtn').addEventListener('click',()=>showView('homeView'));
-  function exportData(){const blob=new Blob([JSON.stringify({app:'Herdenmanager',version:7,exportedAt:new Date().toISOString(),animals},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='herdenmanager-sicherung-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Sicherung wird erstellt.')}
+  function exportData(){const blob=new Blob([JSON.stringify({app:'Herdenmanager',version:8,exportedAt:new Date().toISOString(),animals},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='herdenmanager-sicherung-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Sicherung wird erstellt.')}
   $('backupBtn').addEventListener('click',exportData);$('exportBtn').addEventListener('click',exportData);$('importBtn').addEventListener('click',()=>$('importFile').click());
   $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());const incoming=Array.isArray(obj)?obj:obj.animals;if(!Array.isArray(incoming))throw new Error();if(!confirm(`${incoming.length} Tiere importieren? Vorhandene Tiere mit gleicher Ohrmarke oder Stallnummer werden übersprungen.`))return;let added=0;for(const a of incoming){if(!a.earTag)continue;if(animals.some(x=>x.earTag===a.earTag||(a.stallNumber&&x.stallNumber===a.stallNumber)))continue;animals.push({...a,id:a.id||crypto.randomUUID()});added++}persist();toast(`${added} Tiere importiert.`)}catch(err){alert('Die Datei konnte nicht gelesen werden. Bitte eine Herdenmanager-Sicherungsdatei verwenden.')}finally{e.target.value=''}});
 
@@ -302,11 +363,10 @@
     const list=tuCandidates();
     const rows=list.map(x=>`<tr><td>${esc(x.a.name||'')}</td><td>${esc(x.a.earTag||'')}</td><td>${esc(x.a.stallNumber||'')}</td><td>${formatDate(x.ai.date)}</td><td>${x.tt}</td><td class="check">☐</td><td class="check">☐</td><td class="remarks"></td></tr>`).join('');
     const html=`<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TU-Liste Herdenmanager</title><style>
-      body{font:12px Arial,sans-serif;color:#111;margin:18mm 12mm}h1{font-size:20px;margin:0 0 5px}p{margin:4px 0 14px}.date{margin:12px 0 16px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #555;padding:6px 4px;text-align:left;overflow-wrap:anywhere}th{background:#eee}td.check{text-align:center;font-size:18px;width:7%}td.remarks{height:34px}.sign{display:flex;gap:40px;margin-top:32px}.sign div{flex:1}.line{border-bottom:1px solid #222;height:32px;margin-top:4px}.signline{border-bottom:1px solid #222;height:40px;margin-top:6px}@media print{body{margin:12mm}.noprint{display:none}}</style></head><body>
-      <h1>Trächtigkeitsuntersuchung – Herdenmanager</h1><p>Untersuchungsliste · nur Tiere ab 35 Trächtigkeitstagen ohne eingetragene spätere TU</p><div class="date">Datum der Untersuchung: ____________________</div>
-      <table><thead><tr><th style="width:13%">Name</th><th style="width:18%">Ohrmarke</th><th style="width:9%">Stall-Nr.</th><th style="width:13%">Besamung</th><th style="width:6%">TT</th><th style="width:7%">Tragend</th><th style="width:9%">Nicht tragend</th><th style="width:25%">Bemerkungen</th></tr></thead><tbody>${rows||'<tr><td colspan="8">Aktuell keine TU-fälligen Tiere vorhanden.</td></tr>'}</tbody></table>
-      <div class="sign"><div><b>Landwirt</b><div class="line">Datum:</div><div class="signline">Unterschrift:</div></div><div><b>Tierarzt</b><div class="line">Datum:</div><div class="signline">Unterschrift:</div></div></div>
-      <p class="noprint" style="margin-top:24px">Zum Drucken oder als PDF speichern: Druckfunktion des Browsers verwenden.</p><script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>`;
+      @page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{font:11px Arial,sans-serif;color:#111;margin:0}h1{font-size:19px;margin:0 0 4px}p{margin:4px 0 10px}.date{margin:8px 0 12px}table{width:100%;border-collapse:collapse;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}th,td{border:1px solid #444;padding:5px 6px;text-align:left;overflow-wrap:anywhere}th{background:#eee}td.check{text-align:center;font-size:17px;width:8%;height:34px}td.remarks{height:42px}.sign{display:flex;gap:40px;margin-top:18px;break-inside:avoid}.sign div{flex:1}.line{border-bottom:1px solid #222;height:25px;margin-top:4px}.signline{border-bottom:1px solid #222;height:30px;margin-top:5px}@media print{body{margin:0}.noprint{display:none}}
+      </style></head><body><h1>Trächtigkeitsuntersuchung – Herdenmanager</h1><p>Untersuchungsliste · nur Tiere ab 35 Trächtigkeitstagen ohne eingetragene spätere TU</p><div class="date">Datum der Untersuchung: ____________________</div>
+      <table><thead><tr><th style="width:13%">Name</th><th style="width:17%">Ohrmarke</th><th style="width:9%">Stall-Nr.</th><th style="width:12%">Besamung</th><th style="width:6%">TT</th><th style="width:8%">Tragend</th><th style="width:10%">Nicht tragend</th><th style="width:25%">Bemerkungen</th></tr></thead><tbody>${rows||'<tr><td colspan="8">Aktuell keine TU-fälligen Tiere vorhanden.</td></tr>'}</tbody></table>
+      <div class="sign"><div><b>Landwirt</b><div class="line">Datum:</div><div class="signline">Unterschrift:</div></div><div><b>Tierarzt</b><div class="line">Datum:</div><div class="signline">Unterschrift:</div></div></div><p class="noprint" style="margin-top:20px">Zum Drucken oder als PDF speichern: Druckfunktion des Browsers verwenden.</p><script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>`;
     const w=window.open('','_blank');if(!w){alert('Das Druckfenster wurde blockiert. Bitte Pop-ups für diese Seite erlauben.');return}w.document.open();w.document.write(html);w.document.close();
   }
   function renderTasks(){const t=tasks();$('taskCount').textContent=t.filter(x=>!x.future).length;$('calvingCount').textContent=t.filter(x=>x.type==='Kalbung steht an').length;
