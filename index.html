@@ -103,7 +103,7 @@
       <div class="section-head"><h2>Aufgaben & Termine</h2></div>
       <div class="stats"><div class="stat"><strong id="taskCount">0</strong><span>Offene Aufgaben</span></div><div class="stat"><strong id="calvingCount">0</strong><span>Anstehende Kalbungen</span></div></div>
       <div class="panel"><h3>Fällige Kontrollen und Termine</h3><div id="taskList"></div></div>
-      <div class="panel"><h3>Trächtigkeitsuntersuchung (TU)</h3><p class="small">Hier erscheinen Tiere ab 35 Trächtigkeitstagen, bei denen nach der letzten Besamung noch keine TU eingetragen wurde.</p><div id="tuSummary"></div><div class="actions"><button class="primary" id="printTuBtn" type="button">TU-Liste erstellen / drucken</button></div></div>
+      <div class="panel"><h3>Trächtigkeitsuntersuchung (TU)</h3><p class="small">Hier erscheinen Tiere ab 35 Trächtigkeitstagen, bei denen nach der letzten Besamung noch keine TU eingetragen wurde.</p><div id="tuSummary"></div><div class="actions"><button class="primary" id="printTuBtn" type="button">TU-Liste als PDF erstellen</button></div></div>
       <div class="panel"><h3>Fruchtbarkeitscontrolling</h3><div id="reproMetrics" class="metric"></div><p class="notice">Kennzahlen werden aus den eingetragenen Besamungen, Trächtigkeitsuntersuchungen und Kalbungen berechnet. Unvollständige Daten können die Werte beeinflussen.</p></div>
     </section>
     <section id="settingsView" class="view">
@@ -373,15 +373,58 @@
       const tt=diffDays(ai.date,today);return tt>=35?{a,ai,tt}:null;
     }).filter(Boolean).sort((x,y)=>x.ai.date.localeCompare(y.ai.date));
   }
+  function pdfWinAnsi(text){
+    const map={'€':0x80,'‚':0x82,'ƒ':0x83,'„':0x84,'…':0x85,'†':0x86,'‡':0x87,'ˆ':0x88,'‰':0x89,'Š':0x8a,'‹':0x8b,'Œ':0x8c,'Ž':0x8e,'‘':0x91,'’':0x92,'“':0x93,'”':0x94,'•':0x95,'–':0x96,'—':0x97,'˜':0x98,'™':0x99,'š':0x9a,'›':0x9b,'œ':0x9c,'ž':0x9e,'Ÿ':0x9f};
+    let out=''; for(const ch of String(text??'')){let c=ch.codePointAt(0);if(c<=255)out+=c.toString(16).padStart(2,'0');else if(map[ch]!==undefined)out+=map[ch].toString(16).padStart(2,'0');else out+='3f';} return out.toUpperCase();
+  }
+  function createTuPdf(list){
+    const W=842,H=595, margin=28, cols=[92,112,68,82,34,72,82,244], tableW=cols.reduce((a,b)=>a+b,0);
+    const pages=[]; let page=[], y=0;
+    const escHex=t=>`<${pdfWinAnsi(t)}>`;
+    const txt=(x,yy,t,size=8,bold=false)=>{page.push(`BT /${bold?'F2':'F1'} ${size} Tf 1 0 0 1 ${x.toFixed(2)} ${yy.toFixed(2)} Tm ${escHex(t)} Tj ET`)};
+    const line=(x1,y1,x2,y2)=>page.push(`${x1.toFixed(2)} ${y1.toFixed(2)} m ${x2.toFixed(2)} ${y2.toFixed(2)} l S`);
+    const rect=(x,yy,w,h)=>page.push(`${x.toFixed(2)} ${yy.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`);
+    const wrap=(value,maxChars)=>{const words=String(value||'').split(/\s+/);const lines=[];let cur='';for(const word of words){if(!word)continue;const next=cur?cur+' '+word:word;if(next.length>maxChars&&cur){lines.push(cur);cur=word}else cur=next;}if(cur)lines.push(cur);return lines;};
+    function beginPage(){page=[];y=H-30;txt(margin,y,'Traechtigkeitsuntersuchung - Herdenmanager',16,true);y-=17;txt(margin,y,'Untersuchungsliste | Tiere ab 35 Traechtigkeitstagen ohne spaetere eingetragene TU',8);y-=18;txt(margin,y,'Datum der Untersuchung: ____________________________________',9,true);y-=15;
+      const headers=['Name','Ohrmarke','Stall-Nr.','Besamung','TT','Tragend','Nicht tragend','Bemerkungen'];const headerH=25;let x=margin;rect(margin,y-headerH,tableW,headerH);for(let i=0;i<cols.length;i++){if(i)line(x,y,x,y-headerH);txt(x+4,y-16,headers[i],8,true);x+=cols[i];}y-=headerH;}
+    function finishPage(){pages.push(page.join('\n'));}
+    beginPage();
+    if(!list.length){const rh=38;rect(margin,y-rh,tableW,rh);txt(margin+8,y-22,'Aktuell keine TU-faelligen Tiere vorhanden.',9);y-=rh;}
+    for(const item of list){
+      const vals=[item.a.name||'',item.a.earTag||'',item.a.stallNumber||'',formatDate(item.ai.date),String(item.tt),'',''];
+      const max=[14,18,11,12,4,8,10];
+      const wrapped=vals.map((v,i)=>wrap(v,max[i]));
+      const rowH=Math.max(38,Math.min(48,12+Math.max(...wrapped.map(a=>a.length))*10));
+      if(y-rowH<62){finishPage();beginPage();}
+      let x=margin;rect(margin,y-rowH,tableW,rowH);
+      for(let i=0;i<cols.length;i++){
+        if(i)line(x,y,x,y-rowH);
+        if(i===5||i===6){const cx=x+cols[i]/2-5,cy=y-rowH/2-5;rect(cx,cy,10,10)}
+        else if(i!==7){wrapped[i].slice(0,3).forEach((ln,j)=>txt(x+4,y-13-j*10,ln,8));}
+        x+=cols[i];
+      }
+      y-=rowH;
+    }
+    txt(margin,48,'Landwirt: ____________________________________',9,true);txt(430,48,'Tierarzt: ____________________________________',9,true);txt(margin,31,'Datum / Unterschrift',7);txt(430,31,'Datum / Unterschrift',7);
+    finishPage();
+    const objects=[];const add=o=>(objects.push(o),objects.length);
+    const catalog=add('');const pagesObj=add('');const f1=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');const f2=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    const pageIds=[];
+    for(const content of pages){const stream=content+'\n';const contentId=add(`<< /Length ${stream.length} >>\nstream\n${stream}endstream`);const pageId=add(`<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${contentId} 0 R >>`);pageIds.push(pageId);}
+    objects[catalog-1]=`<< /Type /Catalog /Pages ${pagesObj} 0 R >>`;
+    objects[pagesObj-1]=`<< /Type /Pages /Kids [${pageIds.map(id=>id+' 0 R').join(' ')}] /Count ${pageIds.length} >>`;
+    let pdf='%PDF-1.4\n%HM9\n', offsets=[0];for(let i=0;i<objects.length;i++){offsets.push(pdf.length);pdf+=`${i+1} 0 obj\n${objects[i]}\nendobj\n`;}
+    const xref=pdf.length;pdf+=`xref\n0 ${objects.length+1}\n0000000000 65535 f \n`;for(let i=1;i<offsets.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';pdf+=`trailer\n<< /Size ${objects.length+1} /Root ${catalog} 0 R >>\nstartxref\n${xref}\n%%EOF`;
+    return new Blob([pdf],{type:'application/pdf'});
+  }
   function printTuList(){
     const list=tuCandidates();
-    const rows=list.map(x=>`<tr><td>${esc(x.a.name||'')}</td><td>${esc(x.a.earTag||'')}</td><td>${esc(x.a.stallNumber||'')}</td><td>${formatDate(x.ai.date)}</td><td>${x.tt}</td><td class="check">☐</td><td class="check">☐</td><td class="remarks"></td></tr>`).join('');
-    const html=`<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TU-Liste Herdenmanager</title><style>
-      @page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{font:11px Arial,sans-serif;color:#111;margin:0}h1{font-size:19px;margin:0 0 4px}p{margin:4px 0 10px}.date{margin:8px 0 12px}table{width:100%;border-collapse:collapse;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}th,td{border:1px solid #444;padding:5px 6px;text-align:left;overflow-wrap:anywhere}th{background:#eee}td.check{text-align:center;font-size:17px;width:8%;height:34px}td.remarks{height:42px}.sign{display:flex;gap:40px;margin-top:18px;break-inside:avoid}.sign div{flex:1}.line{border-bottom:1px solid #222;height:25px;margin-top:4px}.signline{border-bottom:1px solid #222;height:30px;margin-top:5px} .print-actions{margin-top:18px;padding:12px;background:#f3f4f6;border:1px solid #bbb}.print-actions button{font-size:16px;padding:12px 18px;background:#166534;color:white;border:0;border-radius:8px}.print-actions p{margin:10px 0 0;line-height:1.4}@media print{body{margin:0}.noprint{display:none}}
-      </style></head><body><h1>Trächtigkeitsuntersuchung – Herdenmanager</h1><p>Untersuchungsliste · nur Tiere ab 35 Trächtigkeitstagen ohne eingetragene spätere TU</p><div class="date">Datum der Untersuchung: ____________________</div>
-      <table><thead><tr><th style="width:13%">Name</th><th style="width:17%">Ohrmarke</th><th style="width:9%">Stall-Nr.</th><th style="width:12%">Besamung</th><th style="width:6%">TT</th><th style="width:8%">Tragend</th><th style="width:10%">Nicht tragend</th><th style="width:25%">Bemerkungen</th></tr></thead><tbody>${rows||'<tr><td colspan="8">Aktuell keine TU-fälligen Tiere vorhanden.</td></tr>'}</tbody></table>
-      <div class="sign"><div><b>Landwirt</b><div class="line">Datum:</div><div class="signline">Unterschrift:</div></div><div><b>Tierarzt</b><div class="line">Datum:</div><div class="signline">Unterschrift:</div></div></div><div class="noprint print-actions"><button type="button" onclick="window.print()">Drucken / Als PDF sichern</button><p>Auf dem iPhone: Tippe auf „Drucken / Als PDF sichern“. Im Druckmenü kannst du die Vorschau mit zwei Fingern vergrößern und anschließend über „Teilen“ als PDF sichern.</p></div></body></html>`;
-    const w=window.open('','_blank');if(!w){alert('Safari hat das Druckfenster blockiert. Öffne die App in Safari und erlaube Pop-ups für diese Website.');return}w.document.open();w.document.write(html);w.document.close();
+    try{
+      const blob=createTuPdf(list);const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');a.href=url;a.download=`TU-Liste-${new Date().toISOString().slice(0,10)}.pdf`;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),120000);
+      toast(`PDF erstellt: ${list.length} Tiere in der TU-Liste.`);
+    }catch(err){console.error(err);alert('Die PDF konnte leider nicht erstellt werden. Bitte erneut versuchen.');}
   }
   function renderTasks(){const t=tasks();$('taskCount').textContent=t.filter(x=>!x.future).length;$('calvingCount').textContent=t.filter(x=>x.type==='Kalbung steht an').length;
     $('taskList').innerHTML=t.length?t.map((x,i)=>`<div class="task ${x.date<new Date().toISOString().slice(0,10)?'warn':''}"><strong>${esc(x.type)} · ${esc(x.a.name||x.a.stallNumber)}</strong><small>${formatDate(x.date)} · ${esc(x.detail)}</small><div class="event-actions"><button class="secondary" data-task-open="${esc(x.a.id)}">Tierakte öffnen</button>${['dry','custom'].includes(x.key)?`<button class="secondary" data-task-done="${i}">Erledigt</button>`:x.key==='preg'?`<button class="secondary" data-task-preg="${esc(x.a.id)}">Ergebnis eintragen</button>`:x.key==='heat'?`<button class="secondary" data-heat-result="${i}" data-result="umgebullt">Umgebullt</button><button class="secondary" data-heat-result="${i}" data-result="nicht umgebullt">Nicht umgebullt</button>`:x.key==='reAI'?`<button class="secondary" data-task-reai="${esc(x.a.id)}">Besamung eintragen</button>`:''}</div></div>`).join(''):'<p class="small">Aktuell keine offenen Aufgaben. Neue Termine entstehen automatisch aus den Tierdaten.</p>';

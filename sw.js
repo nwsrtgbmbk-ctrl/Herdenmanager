@@ -1,4 +1,4 @@
-const CACHE = 'herdenmanager-v8-1-20261216';
+const CACHE = 'herdenmanager-v9-1-20261217';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
