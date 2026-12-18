@@ -373,11 +373,18 @@
       const tt=diffDays(ai.date,today);return tt>=35?{a,ai,tt}:null;
     }).filter(Boolean).sort((x,y)=>x.ai.date.localeCompare(y.ai.date));
   }
+  // Version 10: Milchkühe ab Laktationstag 150 ohne Besamung im aktuellen Laktationszyklus.
+  function uninseminatedLateLactationCows(){
+    return animals.filter(a=>a.status==='Aktiv'&&a.category==='Milchkuh')
+      .map(a=>({a,day:lactationDay(a),calving:latest(a.calvings)}))
+      .filter(x=>x.calving?.date&&x.day!==null&&x.day>=150&&cycleInseminations(x.a).length===0)
+      .sort((x,y)=>x.day-y.day);
+  }
   function pdfWinAnsi(text){
     const map={'€':0x80,'‚':0x82,'ƒ':0x83,'„':0x84,'…':0x85,'†':0x86,'‡':0x87,'ˆ':0x88,'‰':0x89,'Š':0x8a,'‹':0x8b,'Œ':0x8c,'Ž':0x8e,'‘':0x91,'’':0x92,'“':0x93,'”':0x94,'•':0x95,'–':0x96,'—':0x97,'˜':0x98,'™':0x99,'š':0x9a,'›':0x9b,'œ':0x9c,'ž':0x9e,'Ÿ':0x9f};
     let out=''; for(const ch of String(text??'')){let c=ch.codePointAt(0);if(c<=255)out+=c.toString(16).padStart(2,'0');else if(map[ch]!==undefined)out+=map[ch].toString(16).padStart(2,'0');else out+='3f';} return out.toUpperCase();
   }
-  function createTuPdf(list){
+  function createTuPdf(list, noAiList){
     const W=842,H=595, margin=28, cols=[92,112,68,82,34,72,82,244], tableW=cols.reduce((a,b)=>a+b,0);
     const pages=[]; let page=[], y=0;
     const escHex=t=>`<${pdfWinAnsi(t)}>`;
@@ -405,6 +412,15 @@
       }
       y-=rowH;
     }
+    // Separater Kontrollabschnitt: Kühe ab dem 150. Laktationstag ohne Besamung.
+    const sectionTitle='Kuehe ab 150. Laktationstag ohne bisherige Besamung';
+    const noAiCols=[100,120,75,105,386], noAiW=noAiCols.reduce((a,b)=>a+b,0);
+    function beginNoAiPage(){page=[];y=H-30;txt(margin,y,'Herdenmanager - Fruchtbarkeitskontrolle',15,true);y-=24;txt(margin,y,sectionTitle,11,true);y-=18;
+      const hs=['Name','Ohrmarke','Stall-Nr.','Laktationstag','Bemerkungen'];const hh=25;let xx=margin;rect(margin,y-hh,noAiW,hh);for(let i=0;i<noAiCols.length;i++){if(i)line(xx,y,xx,y-hh);txt(xx+4,y-16,hs[i],8,true);xx+=noAiCols[i];}y-=hh;}
+    if(noAiList.length){
+      if(y-50<62){finishPage();beginNoAiPage();}else{y-=18;txt(margin,y,sectionTitle,11,true);y-=18;let xx=margin;const hs=['Name','Ohrmarke','Stall-Nr.','Laktationstag','Bemerkungen'];rect(margin,y-25,noAiW,25);for(let i=0;i<noAiCols.length;i++){if(i)line(xx,y,xx,y-25);txt(xx+4,y-16,hs[i],8,true);xx+=noAiCols[i];}y-=25;}
+      for(const item of noAiList){const rh=38;if(y-rh<62){finishPage();beginNoAiPage();}let xx=margin;rect(margin,y-rh,noAiW,rh);const vals=[item.a.name||'',item.a.earTag||'',item.a.stallNumber||'',String(item.day),''];for(let i=0;i<noAiCols.length;i++){if(i)line(xx,y,xx,y-rh);if(i<4)txt(xx+4,y-16,vals[i],8);xx+=noAiCols[i];}y-=rh;}
+    } else {if(y-42<62){finishPage();beginNoAiPage();}else{y-=18;txt(margin,y,sectionTitle,11,true);y-=18;}rect(margin,y-30,noAiW,30);txt(margin+6,y-19,'Keine Kuehe ab 150. Laktationstag ohne Besamung gefunden.',8);y-=30;}
     txt(margin,48,'Landwirt: ____________________________________',9,true);txt(430,48,'Tierarzt: ____________________________________',9,true);txt(margin,31,'Datum / Unterschrift',7);txt(430,31,'Datum / Unterschrift',7);
     finishPage();
     const objects=[];const add=o=>(objects.push(o),objects.length);
@@ -413,17 +429,18 @@
     for(const content of pages){const stream=content+'\n';const contentId=add(`<< /Length ${stream.length} >>\nstream\n${stream}endstream`);const pageId=add(`<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${contentId} 0 R >>`);pageIds.push(pageId);}
     objects[catalog-1]=`<< /Type /Catalog /Pages ${pagesObj} 0 R >>`;
     objects[pagesObj-1]=`<< /Type /Pages /Kids [${pageIds.map(id=>id+' 0 R').join(' ')}] /Count ${pageIds.length} >>`;
-    let pdf='%PDF-1.4\n%HM9\n', offsets=[0];for(let i=0;i<objects.length;i++){offsets.push(pdf.length);pdf+=`${i+1} 0 obj\n${objects[i]}\nendobj\n`;}
+    let pdf='%PDF-1.4\n%HM10\n', offsets=[0];for(let i=0;i<objects.length;i++){offsets.push(pdf.length);pdf+=`${i+1} 0 obj\n${objects[i]}\nendobj\n`;}
     const xref=pdf.length;pdf+=`xref\n0 ${objects.length+1}\n0000000000 65535 f \n`;for(let i=1;i<offsets.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';pdf+=`trailer\n<< /Size ${objects.length+1} /Root ${catalog} 0 R >>\nstartxref\n${xref}\n%%EOF`;
     return new Blob([pdf],{type:'application/pdf'});
   }
   function printTuList(){
     const list=tuCandidates();
+    const noAiList=uninseminatedLateLactationCows();
     try{
-      const blob=createTuPdf(list);const url=URL.createObjectURL(blob);
+      const blob=createTuPdf(list,noAiList);const url=URL.createObjectURL(blob);
       const a=document.createElement('a');a.href=url;a.download=`TU-Liste-${new Date().toISOString().slice(0,10)}.pdf`;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),120000);
-      toast(`PDF erstellt: ${list.length} Tiere in der TU-Liste.`);
+      toast(`PDF erstellt: ${list.length} TU-Tiere und ${noAiList.length} Kühe ohne Besamung.`);
     }catch(err){console.error(err);alert('Die PDF konnte leider nicht erstellt werden. Bitte erneut versuchen.');}
   }
   function renderTasks(){const t=tasks();$('taskCount').textContent=t.filter(x=>!x.future).length;$('calvingCount').textContent=t.filter(x=>x.type==='Kalbung steht an').length;
